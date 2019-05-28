@@ -1,1 +1,6 @@
-Describe installation
+
+## conda
+
+## Python Package Index
+
+## Github
