@@ -2,6 +2,7 @@ Selecting proper parameter settings for bioinformatic software tools is challeng
 
 doepipeline is a novel approach for optimizing bioinformatic software parameters, based on core concepts of the Design of Experiments methodology and recent advances in subset designs. Optimal parameter settings are first approximated in a screening phase using a subset design that efficiently span the entire search space, and subsequently optimized in the following phase using response surface designs and OLS modeling. 
 
+## Example cases 
 Four example cases are provided to as help to getting starting using doepipeline; 
 1) [de-novo genome assembly](https://github.com/clicumu/doepipeline/wiki/Case-1)
 2) [scaffolding of a fragmented genome assembly](https://github.com/clicumu/doepipeline/wiki/Case-2)
