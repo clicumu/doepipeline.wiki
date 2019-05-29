@@ -2,9 +2,9 @@
 Specifies factors and responses to investigate as well as what design to use in key-value mapping. Valid keys specifying design are:
 
 * `type`: Required. Design to use. Available choices (case-insensitive) are:
-    * `ccc`/ `ccf`/ `cci`: Central composite designs.
+    * `ccc`/ `ccf`/ `cci`: [Central composite designs](https://en.wikipedia.org/wiki/Central_composite_design).
     * `fullfactorial2levels`/`fullfactorial3levels`
-    * `placketburman`
+    * `[placketburman](https://en.wikipedia.org/wiki/Plackett%E2%80%93Burman_design)`
     * `boxbehnken`
 * `factors`: Required. Mapping of one or more factors.
     * `<factor-name>`: Keys are name used for factor and will be used for substitutions. Values are specified below.
