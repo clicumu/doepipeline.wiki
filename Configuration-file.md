@@ -1,6 +1,36 @@
 The information to the doepipeline is specified in a YAML config file. 
 
-Example:
+Following key-value pairs are defined in the configuration file:
+
+* design
+* factor-name
+* response-name
+* pipeline
+* job-name
+* working_directory
+* before_run
+
+`constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution.
+
+doepipeline uses a simple templating system for substituting factors and other values into scripts. Factors 
+that should be substituted is wrapped in `{% ... %}`.
+
+Factors are substituted using their names specified in the design. 
+An example, if the value of `FactorA` should be passed as argument to `my_script.sh` the script
+specified in the job is written as `my_script.sh {% FactorA %}`. Special tags available for substitions
+are:
+* {% results_file %}: Will substitute the tag with the results-file for the current experiment.
+* Other constants specified under `constants` not written in capital letters. 
+
+Path-substitutions can be used to use files available during the current iteration
+or other special directories. Values for path-substitution are indicated by capital letters
+and are used as following `{% DIRNAME filename %}`. This will substitute the tag with `DIRNAME/filename`. 
+Special paths available are:
+* `BASEDIR`: Path to the root working-directory, i.e. `working_directory`.
+* `WORKDIR`: Path to the current iterations working-directory.
+* Other constants specified under `constants` written in capital letters.
+
+## Example of configuration file
 
     design:
         # Design type is case insensitive
