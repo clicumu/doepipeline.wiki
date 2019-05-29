@@ -44,6 +44,9 @@ Required. Indicates the name of the file containing the results from each pipeli
 ## working_directory
 Required. Root directory which will contain the results from all iterations and experiments.
 
+## pipeline
+Required. Ordered list specifying order of jobs. Values are `<job-name>` specified below.
+
 ## `<job-name>`
 
 Specification of each job that will be run in the order specified in `pipeline`. Optionally, factors will be substituted.
