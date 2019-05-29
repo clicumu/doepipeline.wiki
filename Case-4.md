@@ -1,4 +1,4 @@
-Genetic variant calling
+# Genetic variant calling
 
 Download of data etc.
 
