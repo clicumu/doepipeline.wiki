@@ -1,1 +1,17 @@
-# Case 4: genetic variant calling
+Genetic variant calling
+
+Download of data etc.
+
+```
+Code snippets used
+```
+
+## Configuration
+
+```
+yaml file
+```
+
+## Results
+
+## Conclusions
