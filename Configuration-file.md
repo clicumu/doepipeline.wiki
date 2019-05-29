@@ -2,13 +2,12 @@ The information to the doepipeline is specified in a YAML config file.
 
 Following key-value pairs are defined in the configuration file:
 
-* design
-* factor-name
-* response-name
-* pipeline
-* job-name
-* working_directory
-* before_run
+* [design](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#design)
+* [result_file](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#results_file)
+* [working_directory](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#working_directory)
+* [pipeline](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#pipeline)
+* [job-name](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#job-name)
+* [before_run](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#before_run)
 
 `constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution.
 
