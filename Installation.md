@@ -13,15 +13,16 @@ Then install using the following command
 
 `conda install doepipeline`
 
+If you already installed doepipeline it may be updated using following command:
+
+`conda update doepipeline`
+
 Learn more about conda-forge by reading their [docs](http://conda-forge.org/docs/). 
 
 ## Python Package Index
-
-### Install for first time
+To install doepipeline for first time using pip:
 `pip install doepipeline`
 
-### Upgrade to latest release
+If you already installed doepipeline it may be updated using following command:
+
 `pip install --upgrade doepipeline`
-
-
-## Github
