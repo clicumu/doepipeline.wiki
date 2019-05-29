@@ -21,6 +21,7 @@ Learn more about conda-forge by reading their [docs](http://conda-forge.org/docs
 
 ## Python Package Index
 To install doepipeline for first time using pip:
+
 `pip install doepipeline`
 
 If you already installed doepipeline it may be updated using following command:
