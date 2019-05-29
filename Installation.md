@@ -4,6 +4,8 @@ Before you go any further, make sure you have Python3 and that the expected vers
 
 You should get some output like Python 3.6.3. If you do not have Python, please install the latest 3.x version from [python.org](python.org) or by using [conda](https://docs.conda.io/en/latest/). 
 
+doepipeline depends on a handful other Python modules ([See requirement file](https://github.com/clicumu/doepipeline/blob/master/requirements.txt)) and it is recommanded to install it using either conda or pip.
+
 ## conda
 To install doepipeline into an existing conda environment you first need to add the conda-forge channel. 
 
