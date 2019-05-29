@@ -1,6 +1,27 @@
+Before you go any further, make sure you have Python3 and that the expected version is available from your command line. You can check this by running:
+
+`python --version`
+
+You should get some output like Python 3.6.3. If you do not have Python, please install the latest 3.x version from [python.org](python.org) or by using [conda](https://docs.conda.io/en/latest/). 
 
 ## conda
+To install doepipeline into an existing conda environment you first need to add the conda-forge channel. 
+
+`conda config --add channels conda-forge `
+
+Then install using the following command
+
+`conda install doepipeline`
+
+Learn more about conda-forge by reading their [docs](http://conda-forge.org/docs/). 
 
 ## Python Package Index
+
+### Install for first time
+`pip install doepipeline`
+
+### Upgrade to latest release
+`pip install --upgrade doepipeline`
+
 
 ## Github
