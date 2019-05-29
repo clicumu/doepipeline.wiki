@@ -3,9 +3,9 @@ Specifies factors and responses to investigate as well as what design to use in 
 
 * `type`: Required. Design to use. Available choices (case-insensitive) are:
     * `ccc`/ `ccf`/ `cci`: [Central composite designs](https://en.wikipedia.org/wiki/Central_composite_design).
-    * `fullfactorial2levels`/`fullfactorial3levels`
-    * `[placketburman](https://en.wikipedia.org/wiki/Plackett%E2%80%93Burman_design)`
-    * `boxbehnken`
+    * `fullfactorial2levels`/`fullfactorial3levels`: [Factorial designs](https://en.wikipedia.org/wiki/Factorial_experiment)
+    * `placketburman`: [Plackett–Burman design](https://en.wikipedia.org/wiki/Plackett%E2%80%93Burman_design)
+    * `boxbehnken`: [Box–Behnken design](https://en.wikipedia.org/wiki/Box%E2%80%93Behnken_design)
 * `factors`: Required. Mapping of one or more factors.
     * `<factor-name>`: Keys are name used for factor and will be used for substitutions. Values are specified below.
 * `responses`: Required. Mapping of one or more response.
