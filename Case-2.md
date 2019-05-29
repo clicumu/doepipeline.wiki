@@ -1,1 +1,17 @@
-# Case 2: scaffolding of a bacterial genome assembly using long reads
+# Scaffolding of a bacterial genome assembly using long ONT MinION reads
+
+Download of data etc.
+
+```
+Code snippets used
+```
+
+## Configuration
+
+```
+yaml file
+```
+
+## Results
+
+## Conclusions
