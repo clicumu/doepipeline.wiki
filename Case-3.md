@@ -173,7 +173,7 @@ KRAKEN:
             substitute: true
 
     SLURM:
-        A: snic2017-7-75
+        A: <proj>
         p: node
         n: 20
         t: 0-16:00:00
@@ -203,7 +203,7 @@ KRAKEN2:
             substitute: true
 
     SLURM:
-        A: snic2017-7-75
+        A: <proj>
         p: node
         n: 20
         t: 0-16:00:00
@@ -227,7 +227,7 @@ KRAKENFILTER:
         #     substitute: true
     SLURM:
         SLURM:
-        A: snic2017-7-75
+        A: <proj>
         p: node
         n: 20
         t: 0-16:00:00
@@ -252,7 +252,7 @@ KRAKENFILTER2:
         #     substitute: true
     SLURM:
         SLURM:
-        A: snic2017-7-75
+        A: <proj>
         p: node
         n: 20
         t: 0-16:00:00
@@ -270,7 +270,7 @@ CalculateResponse:
         python /home/davidsu/projects/2019/optimizeKraken/scripts/pipeline_parse_results.py --pipeline 358 -o {% results_file %} kraken.report kraken.filtered.report kraken_near_neighbor.report kraken_near_neighbor.filtered.report;
     #
     SLURM:
-        A: snic2017-7-75
+        A: <proj>
         p: core
         n: 1
         t: 0-0:01:00
