@@ -101,7 +101,7 @@ python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighb
 <p>
 parse_pipeline_results.py
 
-```
+```python
 
 '''Parse results from doepipeline'''
 
