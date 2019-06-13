@@ -7,8 +7,6 @@ Download the MinION reads from SRA (publication: reference and parse the data us
 
 <details><summary>nanopore_max_length.py</summary><p>
     ```python
-    #!/usr/bin/env python3 -c
-
     import sys
     import random
 
@@ -95,8 +93,8 @@ python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighb
 
 ## Configuration
 <details><summary>config.yaml</summary><p>
-```
 
+```yml
 # Specify the design
 design:
     type: ccf
