@@ -274,6 +274,7 @@ CalculateResponse:
 
 ```
 </p><details>
+
 ## Results
 
 ## Conclusions
