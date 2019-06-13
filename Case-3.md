@@ -8,11 +8,11 @@ Download the MinION reads from SRA (publication: reference and parse the data us
 #### Download data
 ```
 wget <data source>
-## If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
+##### If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
 python nanopore_max_length.py CEPA-francisella-FSC200_20171107.fastq target.fastq 50000
 python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighbor.fastq 15000
 ```
-
+## Scripts
 
 <details><summary>nanopore_max_length.py</summary><p>
 
@@ -93,6 +93,221 @@ python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighb
     outputfile.close()
     readidfile.close()
 ```
+
+</p>
+</details>
+
+<details><summary>parse_pipeline_results.py</summary>
+<p>
+parse_pipeline_results.py
+
+```
+
+'''Parse results from doepipeline'''
+
+import argparse
+import sys
+import os
+
+class ParseKrakenResults(object):
+    """docstring for ParseKrakenResults."""
+    def __init__(self, kraken_results,target=False):
+        super(ParseKrakenResults, self).__init__()
+        self.kraken_results = kraken_results
+        self.taxonomy_target = target
+        self.tree = {"0":"1"}
+        self.results = False,
+        self.levelsum = False
+        self.maxcov = 0
+        self.maxcovTaxid = 0
+
+    def print_results(self,output,answer=False):
+        if not answer:  ## The most likely case of this script failing here
+                        ## is that there were not reads found to target species
+                        ## This is not bugtested 100%
+            answer = [["F1Score", str(0)]]
+        for ans in answer:
+            print(",".join(ans),file=output)
+
+    def read_kraken_results(self,kraken_results=False,single=True,filtered=False):
+        '''Read the kraken result file and print taxid cov, thits, fhits'''
+        oldformat = False
+        results = {}
+        levelsum = {}
+        savetree = False
+        coverage = 0
+        if not kraken_results:
+            kraken_results = self.kraken_results
+        ## Remove comments in report file
+        line = kraken_results.readline()
+        while True:
+            if line.startswith("%") or filtered:
+                break
+            else:
+                line = kraken_results.readline()
+        self.header =line.strip("\n").strip().split("\t")
+        ### Check if file is kraken2 format else
+        if self.header[3] == "U":
+            oldformat = True
+            taxid = self.header[4]
+            results[taxid] = self.header + [0]
+            levelsum["0"] = 0
+        for row in kraken_results:
+            if row.startswith("%"): continue
+            data = row.strip("\n").split("\t")
+            nbase = data[-1].split(" ")
+            dcol = 1
+            try:
+                taxReads = int(data[1])  ### to get cumulative reads take data[1] tax specific reads = data[2]
+            except ValueError:  #This is most likely to happen in the case where no reads were found to requested target
+                print("Warning: taxReads not found in row", data)                #return False and print out an F1 score of 0!
+                return False
+            level = 0
+            while True:
+                if len(nbase) == 0 or nbase == "":
+                    break
+                if oldformat:
+                    name = nbase
+                spl = nbase.pop(0)
+                if "" == spl:
+                    level += 1
+                else:
+                    name = " ".join([spl] + nbase)
+                    break
+            level = level/2
+            try:
+                levelsum[level] += taxReads
+            except:
+                levelsum[level] = taxReads
+            data[-1] = name
+            data += [level]
+            ### This part handles the two different report versions that separates the original report and the filtered report.
+            ### Unfortunately the cov value cannot be assesed for the filtered data
+            try:
+                taxid = data[6]
+                coverage = float(data[5])
+                if coverage > self.maxcov and coverage < 1:
+                    self.maxcov = coverage
+                    self.maxcovTaxid = taxid
+            except:
+                taxid = data[4]
+            results[taxid] = data
+        self.results = results
+        self.levelsum = levelsum
+        return results
+
+    def parse_results(self,results=False,target=False,max=False,output=None):
+        '''This function taked the result and a target to produce tcount fcount and cov as well as top cov'''
+        if not results:
+            results = self.results
+        if not target:
+            target = self.taxonomy_target
+        if max:
+            target = self.maxcovTaxid
+            if target in max:
+                #print("Correct target already in result, skip")
+                return
+        tres = results[target]
+        level = tres[-1]
+        cov = float(tres[5])
+        taxReads = int(tres[2])   ## Tax reads is tres[2]
+        levelsum = self.levelsum[level]
+        fp = levelsum - taxReads
+        print( '''
+            level: {level}
+            coverage: {cov}
+            taxReads: {treads}
+            FalseP: {fp}
+            levelsum: {levsum}
+            t/f ratio: {frac}
+        '''.format(level=level, cov=cov,treads=taxReads, levsum=levelsum, fp = fp, frac=(float(taxReads)/levelsum)), file=output)
+
+    def parse_result(self,results, target):
+        try:
+            tres = results[target]
+        except KeyError:
+            return [0,0,0]
+        level = tres[-1]
+        try:
+            cov = float(tres[5])
+        except:
+            cov = False
+        taxReads = int(tres[2])
+        levelsum = self.levelsum[level]
+        fp = levelsum - taxReads
+        return [taxReads, fp, cov]
+
+    def pipeline_results(self,kraken_files = False,target=False,output=None, nearNeighbour=True):
+        '''Print results for pipeline'''
+        ### Four files has to be analyzed per sample, kraken cov and kraken filter TP/FP fraction in form of an F1 score.
+        allRes = []
+        unclassifiedRes = []
+
+        ### results[0] is the unclassified result which will be added as a response
+        for kf in kraken_files:
+            #print(kf.name)
+            if kf.name.endswith("filtered.report"):
+                kraken_res = self.read_kraken_results(kf,filtered=True)
+            else:
+                kraken_res = self.read_kraken_results(kf)
+            if not kraken_res:  ## no reads were found at all
+                self.print_results(output)
+                return
+            results = self.parse_result(kraken_res,target=target)
+            unclassified = self.parse_result(kraken_res, target = "0")
+            allRes.append(results)
+            unclassifiedRes.append(unclassified)
+        ### results[0] is the unclassified result which will be added as a response
+        nunclassified = unclassifiedRes[1][0]
+        ## The number of unclassified reads will reflect the number of unclassified after the filter is applied.
+        ## As coverage only can be accounted for non filtered, this will reflect the change after the filter.
+        tcov = allRes[0][2]  ## Coverage of kmers for a species,  must be taken from before filter as it is not calculated with centrifuge-report could be multiplied with 1/tp
+    
+        ttp = allRes[1][0]  ## After filter, target
+        tfp = allRes[3][0]  ## After filter nearNeighbour hitting target but actually near neighbour
+
+        fn = allRes[1][1] ## After filter, target not hitting correct species, false negative
+        div = float((2*ttp + tfp + fn)) ## (2TP + FP + FN) = div
+        if div == float(0):  ## div = 0 is not allowed
+            div = 1
+        F1 = float(2*ttp) / div # F1 = 2TP / div(2TP + FP + FN)
+        if ttp < 3: 
+            F1 = 0
+        tcov = tcov * ttp / allRes[0][0]  ### tcov is adjusted from the number of reads originally to the number of reads after filter.
+        answer = [
+                    ["F1Score", str(F1)]
+        ]
+        self.print_results(output,answer=answer)
+
+
+def arguments():
+    import argparse
+    parser = argparse.ArgumentParser(description='parse kraken results from doepipeline')
+    parser.add_argument('kraken_results',type=argparse.FileType("r"), nargs="+", help="name of kraken report file(s)")
+    parser.add_argument('--target', type=str, help="set target tax id allows multiple targets separated with comma (263,119857,351581)")
+    parser.add_argument('--pipeline', type=str, help="set target tax and print answer formatted for pipeline")
+    parser.add_argument('-o', '--output', default=None, type=argparse.FileType("w"), help="output to file instead of stdout")
+    parser.add_argument('-v', '--verbose', action='store_true', help="Add extra informative output for debugging!")
+    return parser.parse_args()
+
+def main(args):
+    PK = ParseKrakenResults(args.kraken_results)
+    if args.verbose:
+        print(args)
+    if not args.pipeline:
+        results = PK.read_kraken_results()
+        for target in args.target.split(","):
+            PK.parse_results(results, target=target,output=args.output)
+        PK.parse_results(max=args.target.split(","),output=args.output)
+    else:
+        #print(args.kraken_results[0].name)
+        PK.pipeline_results(kraken_files = args.kraken_results, target=args.pipeline,output=args.output)
+
+if __name__ == '__main__':
+    main(arguments())
+
+```
+
 
 </p>
 </details>
