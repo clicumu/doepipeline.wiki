@@ -3,14 +3,196 @@
 ## Data preperation
 Download of data etc.
 
+Download the MinION reads from the data repository, (target.fastq, near_neighbor.fastq).
+Or download the data from the official data publication (reference) and parse the data using the nanopore_max_length.py script
 ```
-Code snippets used
+wget <data source>
+## If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
+python nanopore_max_length.py CEPA-francisella-FSC200_20171107.fastq target.fastq 50000
+python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighbor.fastq 15000
 ```
 
 ## Configuration
 
 ```
-yaml file
+
+# Specify the design
+design:
+    type: ccf
+    factors:
+        # Each factor to vary is specified here.
+        # Min/max: the smallest/largest values allowed
+        # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
+        # Type: ordinal (integer), qualitative (categorical), quantitative (float)
+
+        FILTER:
+            min: 0
+            max: 0.5
+            low_init: 0.05
+            high_init: 0.1
+            type: quantitative
+        PRECISION:
+            min: 10
+            max: 18
+            low_init: 10
+            high_init: 18
+            type: ordinal
+        MINHITS:
+            min: 1
+            max: 100
+            low_init: 5
+            high_init: 50
+            type: ordinal
+    responses:
+        # Each response to measure is specified here
+        # Criterion: minimize/maximize
+
+        F1Score:
+            criterion: maximize
+            low_limit: 0.3
+            target: 1
+
+# All work and output files goes here
+working_directory: "/home/davidsu/projects/2019/optimizeKraken/data/analysis/francisella_nano_grid_final"
+
+# The name of the file containing the results (response values)
+# The response in this file should be formatted like "RESPONSE,VALUE". One response per line.
+results_file: "results.txt"
+
+# Name the different pipeline steps to run
+## krakendb_GTDB
+pipeline:
+    - KRAKEN
+    - KRAKEN2
+    - KRAKENFILTER
+    - KRAKENFILTER2
+    - CalculateResponse
+
+
+KRAKEN:
+    script: >
+        conda activate krakenuniq;
+        krakenuniq \
+          --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ \
+          --threads 20 --fastq-input --hll-precision {% PRECISION %} --quick --min-hits {% MINHITS %} \
+          --report-file kraken.report --output kraken.output \
+         /home/davidsu/projects/2019/optimizeKraken/input_data/target.fastq;
+
+    factors:
+        PRECISION:
+            substitute: true
+        # KMERSIZE:
+        #     substitute: true
+        MINHITS:
+            substitute: true
+
+    SLURM:
+        A: snic2017-7-75
+        p: node
+        n: 20
+        t: 0-16:00:00
+        C: mem256GB
+        J: run_kraken_optkmers1
+        o: slurm_KRAKENHLL1-Francisella.out
+        e: slurm_KRAKENHLL1-Francisella.err
+
+
+KRAKEN2:
+    script: >
+        conda activate krakenuniq;
+        krakenuniq \
+          --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ \
+          --threads 20 --fastq-input --hll-precision {% PRECISION %} --quick --min-hits {% MINHITS %} \
+          --report-file kraken_near_neighbor.report --output kraken_near_neighbor.output \
+          /home/davidsu/projects/2019/optimizeKraken/input_data/near_neighbor.fastq;
+
+    # Specify the factors that are used in the script, and how to insert them in the script string
+    # Here every factor is simply substituted
+    factors:
+        PRECISION:
+            substitute: true
+        # KMERSIZE:
+        #     substitute: true
+        MINHITS:
+            substitute: true
+
+    SLURM:
+        A: snic2017-7-75
+        p: node
+        n: 20
+        t: 0-16:00:00
+        C: mem256GB
+        J: run_kraken_optkmers2
+        o: slurm_KRAKENHLL2-Francisella.out
+        e: slurm_KRAKENHLL2-Francisella.err
+
+KRAKENFILTER:
+    script: >
+        conda activate krakenuniq;
+        krakenuniq-filter --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ --threshold {% FILTER %} kraken.output > kraken-filtered.output;
+        krakenuniq-report --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ kraken-filtered.output > kraken.filtered.report
+
+    # Specify the factors that are used in the script, and how to insert them in the script string
+    # Here every factor is simply substituted
+    factors:
+        FILTER:
+            substitute: true
+        # KMERSIZE:
+        #     substitute: true
+    SLURM:
+        SLURM:
+        A: snic2017-7-75
+        p: node
+        n: 20
+        t: 0-16:00:00
+        C: mem256GB
+        J: run_kraken_filter_optkmers1
+        o: slurm_KRAKENHLL_filter1-Francisella.out
+        e: slurm_KRAKENHLL_filter1-Francisella.err
+
+KRAKENFILTER2:
+    script: >
+        conda activate krakenuniq;
+        krakenuniq-filter --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ --threshold {% FILTER %} kraken_near_neighbor.output > kraken-filtered_near_neighbor.output;
+        krakenuniq-report --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ kraken-filtered_near_neighbor.output > kraken_near_neighbor.filtered.report
+
+
+    # Specify the factors that are used in the script, and how to insert them in the script string
+    # Here every factor is simply substituted
+    factors:
+        FILTER:
+            substitute: true
+        # KMERSIZE:
+        #     substitute: true
+    SLURM:
+        SLURM:
+        A: snic2017-7-75
+        p: node
+        n: 20
+        t: 0-16:00:00
+        C: mem256GB
+        J: run_kraken_filter_optkmers2
+        o: slurm_KRAKENHLL_filter2-Francisella.out
+        e: slurm_KRAKENHLL_filter2-Francisella.err
+
+
+# Second and final pipeline step. The response is calculated
+# No factors are used here and it's not run using SLURM
+# Specify the output file with {% results_file %}
+CalculateResponse:
+    script: >
+        python /home/davidsu/projects/2019/optimizeKraken/scripts/pipeline_parse_results.py --pipeline 358 -o {% results_file %} kraken.report kraken.filtered.report kraken_near_neighbor.report kraken_near_neighbor.filtered.report;
+    #
+    SLURM:
+        A: snic2017-7-75
+        p: core
+        n: 1
+        t: 0-0:01:00
+        #C: mem128GB
+        J: run_kraken_calculate_response
+        o: slurm_KRAKENHLL-Francisella-CalculateResponse.out
+        e: slurm_KRAKENHLL-Francisella.CalculateResponse.err
+
 ```
 
 ## Results
