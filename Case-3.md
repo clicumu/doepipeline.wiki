@@ -6,7 +6,10 @@ Download of data etc.
 Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
 
 <details><summary>nanopore_max_length.py</summary><p>
-    ```python
+    ```python 
+    nanopore_max_length.py
+
+    #!/usr/bin/env python3 -c
     import sys
     import random
 
