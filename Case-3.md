@@ -83,7 +83,7 @@ Download the MinION reads from SRA (publication: reference and parse the data us
 
     outputfile.close()
     readidfile.close()
-    ```
+```
 
 </p></details>
 
