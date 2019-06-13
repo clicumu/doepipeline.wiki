@@ -273,7 +273,7 @@ CalculateResponse:
         e: slurm_KRAKENHLL-Francisella.CalculateResponse.err
 
 ```
-</p><details>
+</p></details>
 
 ## Results
 
