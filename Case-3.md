@@ -139,7 +139,7 @@ design:
             target: 1
 
 # All work and output files goes here
-working_directory: "/home/davidsu/projects/2019/optimizeKraken/data/analysis/francisella_nano_grid_final"
+working_directory: "francisella_nano_grid_final"
 
 # The name of the file containing the results (response values)
 # The response in this file should be formatted like "RESPONSE,VALUE". One response per line.
@@ -159,10 +159,10 @@ KRAKEN:
     script: >
         conda activate krakenuniq;
         krakenuniq \
-          --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ \
+          --db krakendb_GTDB/ \
           --threads 20 --fastq-input --hll-precision {% PRECISION %} --quick --min-hits {% MINHITS %} \
           --report-file kraken.report --output kraken.output \
-         /home/davidsu/projects/2019/optimizeKraken/input_data/target.fastq;
+         input_data/target.fastq;
 
     factors:
         PRECISION:
@@ -187,10 +187,10 @@ KRAKEN2:
     script: >
         conda activate krakenuniq;
         krakenuniq \
-          --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ \
+          --db krakendb_GTDB/ \
           --threads 20 --fastq-input --hll-precision {% PRECISION %} --quick --min-hits {% MINHITS %} \
           --report-file kraken_near_neighbor.report --output kraken_near_neighbor.output \
-          /home/davidsu/projects/2019/optimizeKraken/input_data/near_neighbor.fastq;
+         input_data/near_neighbor.fastq;
 
     # Specify the factors that are used in the script, and how to insert them in the script string
     # Here every factor is simply substituted
@@ -215,8 +215,8 @@ KRAKEN2:
 KRAKENFILTER:
     script: >
         conda activate krakenuniq;
-        krakenuniq-filter --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ --threshold {% FILTER %} kraken.output > kraken-filtered.output;
-        krakenuniq-report --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ kraken-filtered.output > kraken.filtered.report
+        krakenuniq-filter --db krakendb_GTDB/ --threshold {% FILTER %} kraken.output > kraken-filtered.output;
+        krakenuniq-report --db krakendb_GTDB/ kraken-filtered.output > kraken.filtered.report
 
     # Specify the factors that are used in the script, and how to insert them in the script string
     # Here every factor is simply substituted
@@ -239,8 +239,8 @@ KRAKENFILTER:
 KRAKENFILTER2:
     script: >
         conda activate krakenuniq;
-        krakenuniq-filter --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ --threshold {% FILTER %} kraken_near_neighbor.output > kraken-filtered_near_neighbor.output;
-        krakenuniq-report --db /home/davidsu/projects/2019/optimizeKraken/databases/krakendb_GTDB/ kraken-filtered_near_neighbor.output > kraken_near_neighbor.filtered.report
+        krakenuniq-filter --db krakendb_GTDB/ --threshold {% FILTER %} kraken_near_neighbor.output > kraken-filtered_near_neighbor.output;
+        krakenuniq-report --db krakendb_GTDB/ kraken-filtered_near_neighbor.output > kraken_near_neighbor.filtered.report
 
 
     # Specify the factors that are used in the script, and how to insert them in the script string
@@ -267,7 +267,7 @@ KRAKENFILTER2:
 # Specify the output file with {% results_file %}
 CalculateResponse:
     script: >
-        python /home/davidsu/projects/2019/optimizeKraken/scripts/pipeline_parse_results.py --pipeline 358 -o {% results_file %} kraken.report kraken.filtered.report kraken_near_neighbor.report kraken_near_neighbor.filtered.report;
+        python scripts/pipeline_parse_results.py --pipeline 358 -o {% results_file %} kraken.report kraken.filtered.report kraken_near_neighbor.report kraken_near_neighbor.filtered.report;
     #
     SLURM:
         A: <proj>
