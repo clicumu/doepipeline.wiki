@@ -4,7 +4,9 @@
 Download of data etc.
 
 Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
-nanopore_max_length.py -> <details>
+
+<details><summary>nanopore_max_length.py</summary>
+```
 #!/usr/bin/env python3 -c
 
 import sys
@@ -79,7 +81,7 @@ print("Reads trimmed    {}".format(ncut))
 
 outputfile.close()
 readidfile.close()
-
+```
 </details>
 
 ```
@@ -90,7 +92,7 @@ python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighb
 ```
 
 ## Configuration
-<details>
+<details><summary>config.yaml</summary>
 ```
 
 # Specify the design
