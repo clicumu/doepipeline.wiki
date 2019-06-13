@@ -5,9 +5,18 @@ Download of data etc.
 
 Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
 
+#### Download data
+```
+wget <data source>
+## If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
+python nanopore_max_length.py CEPA-francisella-FSC200_20171107.fastq target.fastq 50000
+python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighbor.fastq 15000
+```
+
+
 <details><summary>nanopore_max_length.py</summary><p>
 
-#### Python script nanopore_max_length.py
+#### nanopore_max_length.py
 ```python 
 
     #!/usr/bin/env python3 -c
@@ -85,15 +94,9 @@ Download the MinION reads from SRA (publication: reference and parse the data us
     readidfile.close()
 ```
 
-</p></details>
+</p>
+</details>
 
-
-```
-wget <data source>
-## If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
-python nanopore_max_length.py CEPA-francisella-FSC200_20171107.fastq target.fastq 50000
-python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighbor.fastq 15000
-```
 
 ## Configuration
 <details><summary>config.yaml</summary><p>
