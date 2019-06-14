@@ -499,6 +499,8 @@ CalculateResponse:
 
 <details><summary>Submit_script.sh</summary>
 <p>
+
+```
 #!/bin/bash -l
 
 #SBATCH -A <proj>
@@ -537,6 +539,7 @@ if [ ! -d ${_OUTDIR} ]; then
 fi
 ${_DOE} -e ${_EXECUTION} -s ${_SHRINK} -m ${_MODEL_SELECTION} ${_REDUCTION} -i ${_ITERS} -l ${_LOG} $PARAMETERS ${_YAML}
 echo "Finishing analysis $(date)"
+```
 
 </p>
 </details>
