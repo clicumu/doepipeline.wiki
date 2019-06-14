@@ -497,6 +497,52 @@ CalculateResponse:
 ```
 </p></details>
 
+<details><summary>Submit_script.sh</summary>
+<p>
+#!/bin/bash -l
+
+#SBATCH -A <proj>
+#SBATCH -n 1
+#SBATCH -t 3-00:00:00
+#SBATCH -J optimizeKrakenuniq_nano_auto_final
+#SBATCH -o optimizeKrakenuniq_nano_auto_final.out
+#SBATCH -e optimizeKrakenuniq_nano_auto_final.error
+#SBATCH --mail-user <email>
+#SBATCH --mail-type=ALL
+
+conda activate krakenuniq
+
+set -e
+set -x
+
+# Changes here
+_WORKDIR="francisella_nano_auto_final"
+_OUTDIR="${_WORKDIR}/results"
+_DOE="bin/doepipeline"
+_YAML="optimizeKrakenKmersFrancisella.yaml"
+_LOG="${_OUTDIR}/run.log"
+_EXECUTION="slurm"
+_ITERS="4"
+_MODEL_SELECTION="brute"
+_SHRINK="0.9"
+_REDUCTION=""
+
+PARAMETERS=$1
+
+# Run doepipeline
+echo "Starting analysis $(date)"
+if [ ! -d ${_OUTDIR} ]; then
+  echo "Creating working directory: ${_OUTDIR}"
+  mkdir -p ${_OUTDIR}
+fi
+${_DOE} -e ${_EXECUTION} -s ${_SHRINK} -m ${_MODEL_SELECTION} ${_REDUCTION} -i ${_ITERS} -l ${_LOG} $PARAMETERS ${_YAML}
+echo "Finishing analysis $(date)"
+
+</p>
+</details>
+
+For grid search add  #"--screening_reduction 1" to the reduction parameter in the submit script
+
 ## Results
 
 The grid and auto screen both ran for three iterations resulting in the same optimized value in iteration two, however using grid search more than three times the amount of experiments was required. The two approaches resulted in two different values of precision, however both resulting in the same F1 score suggesting that either this factor is not important or that there are at least two local optima of this factor.
