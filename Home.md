@@ -24,5 +24,5 @@ In all four example cases, *doepipeline* found parameter settings producing a be
 The implementation in doepipeline makes our methodology accessible and user-friendly, and allows for automatic optimization of tools in a wide range of cases.
 
 [Design of Experiments]: https://en.wikipedia.org/wiki/Design_of_experiments
-[screening phase]: 
-[optimization phase]: 
+[screening phase]: https://github.com/clicumu/doepipeline/wiki/Screening-phase
+[optimization phase]: https://github.com/clicumu/doepipeline/wiki/Optimization-phase
