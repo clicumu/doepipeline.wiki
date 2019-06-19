@@ -1,5 +1,5 @@
 * [Home](https://github.com/clicumu/doepipeline/wiki/Home)
-* [Using *doepipeline*](https://github.com/clicumu/doepipeline/wiki/Usage)
+* [Using *doepipeline*](https://github.com/clicumu/doepipeline/wiki/Using-doepipeline)
   * [Installation](https://github.com/clicumu/doepipeline/wiki/Installation)
   * [Screening phase](https://github.com/clicumu/doepipeline/wiki/Screening-phase)
   * [Optimization phase](https://github.com/clicumu/doepipeline/wiki/Optimization-phase)
