@@ -23,7 +23,7 @@ The more factors investigated, the more experiments will have to be executed.
 You may choose to measure more than one response. What will happen is that...
 
 ### Screening phase
-Importantly, the first iteration of *doepipeline* is a screening phase where the applied experimental design is a generalized subset design (GSD) (Surowiec et al, Analytical Chemistry, 2017). Applying such a design here allows us to span a much larger search space without inflating the number of required experiments. This allows for the approximation of optimal factor settings, to be used as an initial anchor point in the subsequent optimization phase. 
+Importantly, the first iteration of *doepipeline* is a screening phase where the applied experimental design is a so called Generalized Subset Design (GSD) (Surowiec et al, Analytical Chemistry, 2017). Applying such a design here allows us to span a much larger search space without inflating the number of required experiments. This allows for the approximation of optimal factor settings, to be used as an initial anchor point in the subsequent optimization phase. 
 
 Additionally, the GSD can handle qualitative (categorical/multi-level) factors. This feature is used by *doepipeline* to fixate the qualitative factors ahead of the optimization phase.
 
