@@ -28,7 +28,7 @@ Importantly, the first iteration of *doepipeline* is a screening phase where the
 Additionally, the GSD can handle qualitative (categorical/multi-level) factors. This feature is used by *doepipeline* to fixate the qualitative factors ahead of the optimization phase.
 
 #### reduction factor
-There are two parameters that can be manipulated by the user which affect the screening phase configuration.
+The reduction factor dictates what fraction of the full design that the GSD should represent. From the number of factors (k), and the number of levels at which they are investigated (l), we can calculate the number of experiments (n) in a full factorial design as such: n=l^k. The number of experiments in a GSD of reduction factor (r) can be approximated as such: n=(l^k)/r. As an illustration, imagine an experimental design including 4 factors that are each investigated at 5 levels. The number of experiments would, for a full factorial design, amount to 5^4=625. A corresponding GSD with a reduction factor of 5 would then consist of 625/5=25 experiments. Note that this is an approximation, as using another setting for the reduction factor can result in an uneven fraction.
 
 ### Optimization phase
 
