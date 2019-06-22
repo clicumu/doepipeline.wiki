@@ -30,22 +30,30 @@ So, the screening phase will (1) find an approximate optimum, and (2) fixate any
 The resolution, and number of experiments, in the screening phase is controlled by the *reduction factor* (see below) 
 and by the number of *levels* that each factor is investigated at. To understand how to set the number of levels for each individual factor, please see the wiki page for the [configuration file].
 
-#### reduction factor
+#### *Reduction factor*
 The reduction factor dictates what fraction of the full design that the GSD should represent. A full factorial design including *K* factors, investigated at *L* levels, will consist of *L<sup>K</sup>* experiments. The number of experiments in a GSD of reduction factor (*R*) can be approximated as *L<sup>K</sup>*/*R*.
 
 As an illustration, imagine an experimental design including *K*=4 factors that are each investigated at *L*=5 levels. The number of experiments would, for a full factorial design, amount to 5<sup>4</sup>=625. A corresponding GSD with a reduction factor of 5 would then consist of 625/5=25 experiments. Note that this is an approximation, as using another setting for the reduction factor can result in an uneven fraction.
 
-The reduction factor can be controlled by specifying `--screening-reduction INT` in the *doepipeline* command.
+The reduction factor can be controlled by specifying `--screening-reduction INT` in the *doepipeline* command. By default, the reduction factor is set to the number of factors in the investigation.
 
 ### Optimization phase
 
-In the optimization phase, the approximated optimum found in the screening phase is further refined.
+In the optimization phase, the approximated optimum found in the screening phase is further refined in an iterative manner. A response surface design is created with the approximated optimum as starting (center) point. Essentially, the optimization phase continues until no further improvement in the response can be observed, or when the maximum number of iterations has been reached. In the end, the factor settings that produced the best response is reported back to the user.
 
-#### Design space movement
+#### *Model*
 
-#### Model
+In each iteration, an OLS model is calculated from the response. If the model's predictive power (as measured by Q2) is above a given cutoff, an optimum is predicted from the model. The optimum is validated by executing a pipeline with the predicted optimal factor settings, and the result is treated just like that of any other pipeline executed in the current iteration.
 
-#### shrinkage
+By default the Q2 cutoff is set to be 0.5, but can be changed by specifying `--q2_limit [0-1]`.
+
+The model selection can be performed in 2 ways, (1) brute-force, and (2) greedy. The brute-force method simply tries all possible combinations of model parameters and evaluates the predictive power of each, and the model with the parameter composition producing the highest Q2 is selected. The greedy method instead adds . The default method is brute-force. Set the model selection method by specifying `--model_selection_method {brute,greedy}` in the *doepipeline* command. **Recomendation**: because of the cross-validation being performed for each model, performing a brute-force model selection when investigating more than 
+
+#### *Design space movement*
+
+#### *Shrinkage*
+
+### A note on using multiple responses
 
 ### Recover
 If for some reason the execution of *doepipeline* is terminated prematurely, there is a functionality to recover a *doepipeline* optimzation. Simply specify `--recover` in the *doepipeline* command to activate the recovery functionality. Be sure to use the exact same YAML comfiguration file and other *doepipeline* command line parameter settings in the recovery run as in the original run.
