@@ -39,7 +39,16 @@ The reduction factor can be controlled by specifying `--screening-reduction INT`
 
 ### Optimization phase
 
+In the optimization phase, the approximated optimum found in the screening phase is further refined.
+
+#### Design space movement
+
+#### Model
+
 #### shrinkage
+
+### Recover
+If for some reason the execution of *doepipeline* is terminated prematurely, there is a functionality to recover a *doepipeline* optimzation. Simply specify `--recover` in the *doepipeline* command to activate the recovery functionality. Be sure to use the exact same YAML comfiguration file and other *doepipeline* command line parameter settings in the recovery run as in the original run.
 
 [install *doepipeline*]: https://github.com/clicumu/doepipeline/wiki/Installation
 [**screening phase**]: https://github.com/clicumu/doepipeline/wiki/Screening-phase
