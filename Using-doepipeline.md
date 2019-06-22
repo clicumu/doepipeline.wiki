@@ -69,7 +69,7 @@ You can use more than one response to quantify the outcome of your pipeline. Ess
 
 More on how to specify multiple responses can be found in the wiki for the [configuration file].
 
-### Recover
+### Recover a failed run
 If for some reason the execution of *doepipeline* is terminated prematurely, there is a functionality to recover a *doepipeline* optimzation. Simply specify `--recover` in the *doepipeline* command to activate the recovery functionality. Be sure to use the exact same YAML comfiguration file and other *doepipeline* command line parameter settings in the recovery run as in the original run.
 
 [install *doepipeline*]: https://github.com/clicumu/doepipeline/wiki/Installation
