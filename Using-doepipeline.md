@@ -11,13 +11,14 @@ Of course, you will also want to [install *doepipeline*].
 ## How *doepipeline* works
 
 Essentially, *doepipeline* works iteratively. In each iteration, an experimental design is used to construct a set of pipelines that are subsequently executed and their outcomes evaluated. The factor settings used in each of the pipelines are governed by said experimental design. A simple experimental worksheet for investigating two quantitative factors may look like this:
-```
-Experiment no.    Factor A    Factor B
-1                 0           1           
-2                 0           0
-3                 1           1
-4                 1           0
-```
+
+| Experiment no. | Factor A      | Factor B |
+|:--------------:|:-------------:|:--------:|
+| 1              | 0             |        1 |
+| 2              | 0             |        0 |
+| 3              | 1             |        1 |
+| 4              | 1             |        0 |
+
 For this very simple example above, a total of four instances of the pipeline will be executed, where the settings for factors A and B are set accordingly. Each execution of a pipeline is refered to as an *experiment*.
 
 The more factors investigated, the more experiments will have to be executed.
