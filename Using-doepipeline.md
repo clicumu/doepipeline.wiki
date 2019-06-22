@@ -1,4 +1,5 @@
 ## Before you start
+
 Decide first what tools and steps the data processing pipeline should consist of. The pipeline may be simple and consist of only one step, or more complex and consist of many steps.
 
 Then decide what parameters (**factors**) of the pipeline you wish to optimize, and what characteristic(s) you are going to use as **response**. A response is what *doepipeline* uses to evaluate the outcome of each pipeline run, i.e. how well the pipeline performed using a specific set of factor settings.
@@ -8,6 +9,7 @@ The factors may be both numerical and categorical in nature, and the numerical f
 Of course, you will also want to [install *doepipeline*].
 
 ## How *doepipeline* works
+
 Essentially, *doepipeline* works iteratively. In each iteration, an experimental design is used to construct a set of pipelines that are subsequently executed and their outcomes evaluated. The factor settings used in each of the pipelines are governed by said experimental design. A simple experimental worksheet for investigating two quantitative factors may look like this:
 ```
 Experiment no.    Factor A    Factor B
@@ -23,6 +25,7 @@ The more factors investigated, the more experiments will have to be executed.
 You may choose to measure more than one response. What will happen is that...
 
 ### Screening phase
+
 Importantly, the first iteration of *doepipeline* is a screening phase where the applied experimental design is a so called Generalized Subset Design (GSD) (Surowiec et al, Analytical Chemistry, 2017). The GSD can efficiently span a large search space and allows for the approximation of optimal factor settings, to be used as an initial anchor point in the subsequent optimization phase. Additionally, the GSD can handle qualitative (categorical/multi-level) factors. 
 
 So, the screening phase will (1) find an approximate optimum, and (2) fixate any qualitative factors at a specific value, ahead of the the subsequent optimization phase.
@@ -31,6 +34,7 @@ The resolution, and number of experiments, in the screening phase is controlled 
 and by the number of *levels* that each factor is investigated at. To understand how to set the number of levels for each individual factor, please see the wiki page for the [configuration file].
 
 #### *Reduction factor*
+
 The reduction factor dictates what fraction of the full design that the GSD should represent. A full factorial design including *K* factors, investigated at *L* levels, will consist of *L<sup>K</sup>* experiments. The number of experiments in a GSD of reduction factor (*R*) can be approximated as *L<sup>K</sup>*/*R*.
 
 As an illustration, imagine an experimental design including *K*=4 factors that are each investigated at *L*=5 levels. The number of experiments would, for a full factorial design, amount to 5<sup>4</sup>=625. A corresponding GSD with a reduction factor of 5 would then consist of 625/5=25 experiments. Note that this is an approximation, as using another setting for the reduction factor can result in an uneven fraction.
@@ -56,9 +60,14 @@ The selected model in each iteration is specified in the output of doepipeline.
 If the best point in the iteration is close to the edge of the current design space *doepipeline* will try to move the design space in that direction for the next iteration. The design space will be moved 25% of the factor span (defined as the difference between the factor's min and max values) for each factor for which the optimum was close to the edge. The new design space will never be allowed to move outside of the globally defined design space (see [configuration file]), and is nudged back to confine to the global design space.
 
 ##### Shrinkage
+
 The design space will be shrunk between optimization phase iterations. This is done in order to reduce the risk of *doepipeline* getting stuck and moving back and forth iterations, and to make later iterations more fine-grained. By default, the design space is shrunk by 10% between each oprimization phase iteration but this can be controlled by specifying the `--shrinkage [0.9-1.0]` in the *doepipeline* command. For example, to shrink the design space by 5%, set the shrinkage to 0.95. To remove it completely, set it to 1. **Recommendation**: we have found that setting the shrinkage to 0.9 (default) is sufficient.
 
 ### A note on using multiple responses
+
+You can use more than one response to quantify the outcome of your pipeline. Essentially, the response variables will be summarized into a single response variable which will be used to guide *doepipeline*. When using multiple responses you will need to set accepted limits for each response (minimum or maximum, and target). These limits are used to rescale the observed response values to values between 0 and 1. If outside of the accepted limits the rescaled value will be set to 0. Conversely, if better than target, the rescaled value will be set to 1. The rescaled response values are then combined into the overall desirability using the geometric mean.
+
+More on how to specify multiple responses can be found in the wiki for the [configuration file].
 
 ### Recover
 If for some reason the execution of *doepipeline* is terminated prematurely, there is a functionality to recover a *doepipeline* optimzation. Simply specify `--recover` in the *doepipeline* command to activate the recovery functionality. Be sure to use the exact same YAML comfiguration file and other *doepipeline* command line parameter settings in the recovery run as in the original run.
