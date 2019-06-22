@@ -47,16 +47,16 @@ In each optimization phase iteration, an OLS model is calculated from the respon
 
 By default the Q2 cutoff is set to be 0.5, but can be changed by specifying `--q2_limit [0-1]`.
 
-The model selection can be performed in 2 ways, (1) brute-force, and (2) greedy. The brute-force method simply tries all possible combinations of model parameters and evaluates the predictive power of each, and the model with the parameter composition producing the highest Q2 is selected. The greedy method instead starts by choosing the best model from only the baseline terms, and then adds higher order terms until no further improvement in Q2 is observed. You can set the model selection method by specifying `--model_selection_method {brute,greedy}` in the *doepipeline* command. The default method is brute-force. **Recomendation**: if investigating more than 3 factors we recommend to set the model selection method to *greedy*, as this will significantly reduce the time spent on selecting the model.
+The model selection can be performed in 2 ways, (1) brute-force, and (2) greedy. The brute-force method simply tries all possible combinations of model parameters and evaluates the predictive power of each, and the model with the parameter composition producing the highest Q2 is selected. The greedy method instead starts by choosing the best model from only the baseline terms, and then adds higher order terms until no further improvement in Q2 is observed. You can set the model selection method by specifying `--model_selection_method {brute,greedy}` in the *doepipeline* command. The default method is brute-force. **Recommendation**: if investigating more than 3 factors we recommend to set the model selection method to *greedy*, as this will significantly reduce the time spent on selecting the model.
 
 The selected model in each iteration is specified in the output of doepipeline.
 
 #### *Design space movement*
 
-If the best point in the iteration is close to the edge of the current design space *doepipeline* will try to move the design space in that direction for the next iteration. 
+If the best point in the iteration is close to the edge of the current design space *doepipeline* will try to move the design space in that direction for the next iteration. The design space will be moved 25% of the factor span (defined as the difference between the factor's min and max values) for each factor for which the optimum was close to the edge. The new design space will never be allowed to move outside of the globally defined design space (see [configuration file]), and is nudged back to confine to the global design space.
 
-
-##### *Shrinkage*
+##### Shrinkage
+The design space will be shrunk between optimization phase iterations. This is done in order to reduce the risk of *doepipeline* getting stuck and moving back and forth iterations, and to make later iterations more fine-grained. By default, the design space is shrunk by 10% between each oprimization phase iteration but this can be controlled by specifying the `--shrinkage [0.9-1.0]` in the *doepipeline* command. For example, to shrink the design space by 5%, set the shrinkage to 0.95. To remove it completely, set it to 1. **Recommendation**: we have found that setting the shrinkage to 0.9 (default) is sufficient.
 
 ### A note on using multiple responses
 
