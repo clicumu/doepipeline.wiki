@@ -9,8 +9,6 @@ If you want to follow this example, make sure to have the following softwares in
 - [Hap.py]
 - [GATK] (version 3.8-1 was used in the publication)
 
-## Data preparation
-
 ## YAML configuration files
 
 Please make sure that the file paths and SLURM details in the YAML file are in line with your own setup.
