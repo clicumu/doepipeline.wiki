@@ -209,7 +209,7 @@ write_result(result, args.outfile)
 
 ## Executing *doepipeline*
 
-The following script (case_1.sbatch) is used to run doepipeline in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
+The following script (case_1.sbatch) is used to run *doepipeline* in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
 
 <details><summary>case_1.sbatch</summary><p>
 
