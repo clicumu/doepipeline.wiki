@@ -1,5 +1,12 @@
 # de-novo assembly of a bacterial genome
 
+## Before you start
+
+If you want to... Make sure to have the following softwares installed:
+- seqtk
+- fastaq
+- seqstats
+
 ## Data preparation
 
 The sequence data used for this case is available under BioProject accession [PRJNA16087] (SRA run accession [SRR518502]).
