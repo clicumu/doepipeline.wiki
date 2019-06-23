@@ -1,17 +1,239 @@
 # Genetic variant calling
 
-Download of data etc.
+## Before you start
+
+This example runs through SLURM on a linux based compute cluster.
+
+If you want to follow this example, make sure to have the following softwares installed:
+
+- [Hap.py]
+- [GATK] (version 3.8-1 was used in the publication)
+
+## Data preparation
+
+## YAML configuration files
+
+Please make sure that the file paths and SLURM details in the YAML file are in line with your own setup.
+
+<details><summary>case_4_step1.yaml</summary><p>
+
+```yml
+# Specify the experimental design
+design:
+    type: ccf
+
+    # Each factor to vary is specified here.
+    # Min/max: the smallest/largest values allowed
+    # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
+    # Type: ordinal (integer), qualitative (categorical), quantitative (float)
+    factors:
+
+        # Factor 'GMQ' is varied between 20 and 55
+        GMQ:
+            min: 20
+            max: 55
+            low_init: 40
+            high_init: 50
+            type: ordinal
+
+        # Factor 'MBQ' is varied between 5 and 25
+        MBQ:
+            min: 5
+            max: 25
+            low_init: 5
+            high_init: 15
+            type: ordinal
+
+        # Factor 'RAS' is varied between 5 and 25
+        RAS:
+            min: 5
+            max: 25
+            low_init: 5
+            high_init: 15
+            type: ordinal
+
+        # Factor 'SCC' is varied between 5 and 25
+        SCC:
+            min: 5
+            max: 25
+            low_init: 5
+            high_init: 15
+            type: quantitative
+
+    # Define the responses
+    responses:
+
+        # Response 'F1' is the harmonic mean between precision and recall
+        # Should be maximized
+        F1:
+            criterion: maximize
+
+# Set the working directory (all output goes here)
+working_directory: "~/case_4/doepipeline_output_step1"
+
+# The name of the results file (containing the response values). This file should be structured like:
+# RESPONSE1,VALUE
+# RESPONSE2,VALUE
+results_file: "results.txt"
+
+# Specify the names of the different pipeline steps to be run
+pipeline:
+    - HaplotypeCaller
+    - SelectVariants
+    - VariantFiltration
+    - Happy
+    - SummarizeResponse
+
+# The first pipeline step
+# Here, HaplotypeCaller is executed with varying values for the parameters globalMAPQ, mbq, minReadsPerAlignStart, and stand_call_conf
+HaplotypeCaller:
+
+    # Define the script that should be run for this step.
+    script: >
+        java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
+            -T HaplotypeCaller \
+            -R ~/case_4/data/ucsc.hg19.fasta \
+            -I ~/case_4/data/ERR194147_hg19_markDuplicates_BQSR_chr1.bam \
+            -L chr1 \
+            -nct 16 \
+            -globalMAPQ {% GMQ %} \
+            -mbq {% MBQ %} \
+            -minReadsPerAlignStart {% RAS %} \
+            -stand_call_conf {% SCC %} \
+            --genotyping_mode DISCOVERY \
+            -o ERR194147_hg19_chr1_HC-RAW.vcf
+
+    # Specify the factors that are used in this script.
+    # We substitute these factors in the script with the values given by the experimental design.
+    factors:
+        GMQ:
+            substitute: true
+        MBQ:
+            substitute: true
+        RAS:
+            substitute: true
+        SCC:
+            substitute: true
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        c: 16
+        t: 06:00:00
+        o: case_4_step1_HaplotypeCaller_slurm.out
+        e: case_4_step1_HaplotypeCaller_slurm.error
+
+# The second pipeline step
+# Note that no factors are substituted in this pipeline step, and so we only specify the script and SLURM details.
+SelectVariants:
+
+    # Define the script that should be run for this step.
+    script: >
+        java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
+            -T SelectVariants \
+            -R ~/case_4/data/ucsc.hg19.fasta \
+            -V ERR194147_hg19_chr1_HC-RAW.vcf \
+            -selectType INDEL \
+            -o ERR194147_hg19_chr1_HC-RAW_indels.vcf
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        t: 00:20:00
+        o: case_4_step1_SelectVariants_slurm.out
+        e: case_4_step1_SelectVariants_slurm.error
+
+# The third pipeline step
+# Here we use the default settings for the filter expressions
+VariantFiltration:
+
+    # Define the script that should be run for this step.
+    script: >
+        java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
+            -T VariantFiltration \
+            -R ~/case_4/data/ucsc.hg19.fasta \
+            -V ERR194147_hg19_chr1_HC-RAW_indels.vcf \
+            --filterExpression "QD < 2.0" \
+            --filterName "QD_Filter" \
+            --filterExpression "FS > 200.0" \
+            --filterName "FS_Filter" \
+            --filterExpression "ReadPosRankSum < -20.0" \
+            --filterName "RPRS_Filter" \
+            --filterExpression "SOR > 10.0" \
+            --filterName "SOR_Filter" \
+            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        t: 00:40:00
+        o: case_4_step1_VariantFiltration_slurm.out
+        e: case_4_step1_VariantFiltration_slurm.error
+
+# The fourth pipeline step
+Happy:
+
+    # Define the script that should be run for this step.
+    script: >
+        hap.py \
+            -r ~/case_4/data/ucsc.hg19.fasta \
+            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
+            --threads 4 \
+            -f ~/case_4/data/hg19.hybrid.bed.gz \
+            ~/case_4/data/hg19.hybrid_decomposed_chr1_indels.vcf \
+            ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        c: 4
+        t: 02:00:00
+        o: case_4_step1_Happy_slurm.out
+        e: case_4_step1_Happy_slurm.error
+
+# The fifth pipeline step
+SummarizeResponse:
+
+    # Define the script that should be run for this step.
+    script: >
+        cut -d"," -f14 ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
+        | head -n 3| tail -n 1 | (read pipe; echo F1,$pipe) > {% results_file %}
+```
+</p>
+</details>
+
+
+<details><summary>case_4_step2.yaml</summary><p>
+
+```yml
 
 ```
-Code snippets used
+</p>
+</details>
+
+## Executing *doepipeline*
+
+The following scripts (case_4_step1.sbatch, case_4_step1.sbatch) is used to run the first and second steps of the *doepipeline* optimization, in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
+
+<details><summary>case_4_step1.sbatch</summary><p>
+
 ```
 
-## Configuration
+```
+</p>
+</details>
+
+<details><summary>case_4_step2.sbatch</summary><p>
 
 ```
-yaml file
+
 ```
+</p>
+</details>
 
-## Results
-
-## Conclusions
+[Hap.py]:
+[GATK]:
