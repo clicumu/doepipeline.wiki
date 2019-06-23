@@ -9,7 +9,7 @@ If you want to follow this example, make sure to have the following softwares in
 - [fastaq]
 - [seqstats]
 
-Additionally, make sure the paths are in line with your own setup.
+Additionally, make sure the file paths are in line with your own setup.
 
 ## Data preparation
 
