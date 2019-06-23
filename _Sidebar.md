@@ -6,7 +6,7 @@
   * [Configuration file](https://github.com/clicumu/doepipeline/wiki/Configuration-file)
     * [Detailed configuration](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration)
   * [Running *doepipeline*](https://github.com/clicumu/doepipeline/wiki/Running)
-* [Examples](https://github.com/clicumu/doepipeline/wiki/Examples)
+* [Example cases](https://github.com/clicumu/doepipeline/wiki/Example-cases)
   * [Case 1](https://github.com/clicumu/doepipeline/wiki/Case-1)
   * [Case 2](https://github.com/clicumu/doepipeline/wiki/Case-2)
   * [Case 3](https://github.com/clicumu/doepipeline/wiki/Case-3)
