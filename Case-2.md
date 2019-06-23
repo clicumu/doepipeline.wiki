@@ -1,5 +1,5 @@
 
-# # Scaffolding of a bacterial genome assembly using long ONT MinION reads
+# Scaffolding of a bacterial genome assembly using long ONT MinION reads
 
 ## Before you start
 
