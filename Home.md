@@ -4,7 +4,7 @@ Many bioinformatics applications offer parameters that affect the process outcom
 ## What *doepipeline* offers
 *doepipeline* is a novel approach for optimizing bioinformatic software parameters, based on core concepts of [Design of Experiments] (DoE) methodology and recent advances in subset designs.
 
-In short, parameter settings are first approximated in a [screening phase] (figure 1a) using a subset design that efficiently spans the entire search space, and are subsequently refined in the following [optimization phase] (figure 1b) using response surface designs and OLS modeling.
+In short, parameter settings are first approximated in a screening phase (figure 1a) using a subset design that efficiently spans the entire search space, and are subsequently refined in the following optimization phase (figure 1b) using response surface designs and OLS modeling.
 
 Use *doepipeline* to:
  - Optimize parameter settings in a single tool, or a pipeline of tools
@@ -24,5 +24,3 @@ In all four example cases, *doepipeline* found parameter settings producing a be
 The implementation in doepipeline makes our methodology accessible and user-friendly, and allows for automatic optimization of tools in a wide range of cases.
 
 [Design of Experiments]: https://en.wikipedia.org/wiki/Design_of_experiments
-[screening phase]: https://github.com/clicumu/doepipeline/wiki/Screening-phase
-[optimization phase]: https://github.com/clicumu/doepipeline/wiki/Optimization-phase
