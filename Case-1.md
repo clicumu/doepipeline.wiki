@@ -2,10 +2,14 @@
 
 ## Before you start
 
-If you want to... Make sure to have the following softwares installed:
-- seqtk
-- fastaq
-- seqstats
+This example runs through SLURM on a linux based compute cluster.
+
+If you want to follow this example, make sure to have the following softwares installed:
+- [seqtk]
+- [fastaq]
+- [seqstats]
+
+Additionally, make sure the paths are in line with your own setup.
 
 ## Data preparation
 
@@ -206,3 +210,5 @@ write_result(result, args.outfile)
 [SRR518502]: https://trace.ncbi.nlm.nih.gov/Traces/sra/?run=SRR518502
 [SRA-toolkit]: https://github.com/ncbi/sra-tools
 [seqtk]: https://github.com/lh3/seqtk
+[fastaq]: https://github.com/sanger-pathogens/Fastaq
+[seqstats]: https://github.com/clwgg/seqstats
