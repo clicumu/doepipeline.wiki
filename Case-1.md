@@ -118,6 +118,7 @@ pipeline:
     - CalculateResponse
 
 # The first pipeline step
+# Here, abyss-pe is executed whilst varying the four parameters k, c, l, and n.
 ABYSS:
 
     # Define the script that should be run for this step
@@ -177,7 +178,7 @@ The following script (case_1_scoring.py) is used in the pipeline step CalculateR
 import os, sys, argparse
 import pyfasta
 
-parser = argparse.ArgumentParser(description='summarize responses from scaffolding')
+parser = argparse.ArgumentParser(description='summarize responses from assembly')
 parser.add_argument('-f', '--infile', help='result file from seqstats', required=True)
 parser.add_argument('-o', '--outfile', help='doepipeline compatible result file', required=True)
 args = parser.parse_args()
