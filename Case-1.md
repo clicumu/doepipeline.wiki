@@ -151,6 +151,7 @@ ABYSS:
         o: case_1_slurm.out
         e: case_1_slurm.error
 
+# The second pipeline step
 CalculateResponse:
 
     # Define the script that should be run for this step
