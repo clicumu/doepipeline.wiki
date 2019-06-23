@@ -14,11 +14,11 @@ If you want to follow this example, make sure to have the following softwares in
 
 The sequence data used for this case is available under BioProject accession [PRJNA510899] (SRA run accession [SRR9290761]).
 
-Download the ONT MinION sequence data from the SRA using wget:
+Download the ONT MinION sequence data used for scaffolding:
 ```
 wget -P ~/case_2/data https://sra-download.ncbi.nlm.nih.gov/traces/sra3/SRZ/009290/SRR9290761/CEPA-francisella-FSC200_20171107.fastq
 ```
-The assembly used in this example case can be downloaded from the *doepipeline* github repository: [case_2_assembly.fasta].
+The assembly being scaffolded in this example case can be downloaded from the *doepipeline* github repository: [case_2_assembly.fasta].
 ```
 wget -P ~/case_2/data [path_to_assembly]
 ```
@@ -39,8 +39,8 @@ design:
     # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
     # Type: ordinal (integer), qualitative (categorical), quantitative (float)
     factors:
-	
-	# Factor 'ALEN' is varied between 0 and 5000
+
+        # Factor 'ALEN' is varied between 0 and 5000
         ALEN:
             min: 0
             max: 5000
@@ -48,23 +48,23 @@ design:
             high_init: 1500
             type: ordinal
 
-	# Factor 'GLEN' is varied between -3000 and 3000
+        # Factor 'GLEN' is varied between -3000 and 3000
         GLEN:
             min: -3000
             max: 3000
             low_init: -500
             high_init: 500
             type: ordinal
-	
-	# Factor 'RRAT' is varied between 0.1 and 0.7
+
+        # Factor 'RRAT' is varied between 0.1 and 0.7
         RRAT:
             min: 0.1
             max: 0.7
             low_init: 0.3
             high_init: 0.5
             type: quantitative
-	
-	# Factor 'IDEN' is varied between 30 and 90
+
+        # Factor 'IDEN' is varied between 30 and 90
         IDEN:
             min: 30
             max: 90
@@ -131,7 +131,7 @@ SSPACE:
 # The second pipeline step
 CalculateResponse:
 
-    # Here, three commands are string together. A custom script is used to format the response.
+    # Here, two commands are string together. A custom script is used to format the response.
     script: >
         ~/case_1/bin/seqstats/seqstats PacBio_scaffolder_results/scaffolds.fasta \
             > SSPACE_output.scaffolds.fasta.seqstats && \
@@ -145,7 +145,6 @@ CalculateResponse:
 
 The following script (case_2_scoring.py) is used in the pipeline step CalculateResponse (see case_2.yaml above) to create the result file.
 
-#### case_2_scoring.py
 <details><summary>case_2_scoring.py</summary><p>
 
 ```python
@@ -184,31 +183,31 @@ write_result(result, args.outfile)
 
 ## Executing *doepipeline*
 
-The following script (case_1.sbatch) is used to run doepipeline in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
+The following script (case_2.sbatch) is used to run doepipeline in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
 
-<details><summary>case_1.sbatch</summary><p>
+<details><summary>case_2.sbatch</summary><p>
 
 ```bash
 #!/bin/bash -l
 
 #SBATCH -A PROJECT
 #SBATCH -n 1
-#SBATCH -t 05:00:00
-#SBATCH -J case_1_doepipeline
-#SBATCH -o case_1_doepipeline.out
-#SBATCH -e case_1_doepipeline.error
+#SBATCH -t 06:00:00
+#SBATCH -J case_2_doepipeline
+#SBATCH -o case_2_doepipeline.out
+#SBATCH -e case_2_doepipeline.error
 
 set -e
 set -x
 
 # Changes here
-_WORKDIR="~/case_1"
+_WORKDIR="~/case_2"
 _OUTDIR="${_WORKDIR}/doepipeline_output"
-_YAML="${_WORKDIR}/yaml/case_1.yaml"
-_LOG="${_OUTDIR}/case_1.log"
+_YAML="${_WORKDIR}/yaml/case_2.yaml"
+_LOG="${_OUTDIR}/case_2.log"
 _ITERS="10"
-_SCREENING_REDUCTION="8"
-
+_REDUCTION_FACTOR=8
+_SHRINKAGE="0.9"
 
 # Create output directory if needed
 if [ ! -d ${_OUTDIR} ]; then
@@ -217,7 +216,7 @@ if [ ! -d ${_OUTDIR} ]; then
 fi
 
 # Run doepipeline
-doepipeline -e slurm --screening_reduction ${_SCREENING_REDUCTION} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
+doepipeline -e slurm -s ${_SHRINKAGE} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
 
 ```
 </p>
