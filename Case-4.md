@@ -367,5 +367,5 @@ The following scripts (case_4_step1.sbatch, case_4_step1.sbatch) is used to run 
 </p>
 </details>
 
-[Hap.py]:
-[GATK]:
+[Hap.py]: https://github.com/Illumina/hap.py
+[GATK]: https://software.broadinstitute.org/gatk/documentation/quickstart?v=3
