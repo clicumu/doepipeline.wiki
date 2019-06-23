@@ -210,7 +210,139 @@ SummarizeResponse:
 <details><summary>case_4_step2.yaml</summary><p>
 
 ```yml
+# Specify the experimental design
+design:
+    type: ccf
 
+    # Each factor to vary is specified here.
+    # Min/max: the smallest/largest values allowed
+    # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
+    # Type: ordinal (integer), qualitative (categorical), quantitative (float)
+    factors:
+
+        # Factor 'QD' is varied between 0 and 10
+        QD:
+            min: 0
+            max: 10
+            low_init: 2
+            high_init: 6
+            type: quantitative
+
+        # Factor 'RPRS' is varied between -40 and 0
+        RPRS:
+            min: -40
+            max: 0
+            low_init: -30
+            high_init: -10
+            type: quantitative
+
+        # Factor 'FS' is varied between 0 and 250
+        FS:
+            min: 0
+            max: 250
+            low_init: 100
+            high_init: 200
+            type: quantitative
+
+        # Factor 'SOR' is varied between 0.1 and 20
+        SOR:
+            min: 0.1
+            max: 20
+            low_init: 8
+            high_init: 12
+            type: quantitative
+
+    # Define the responses
+    responses:
+
+        # Response 'F1' is the harmonic mean between precision and recall
+        # Should be maximized
+        F1:
+            criterion: maximize
+
+# Set the working directory (all output goes here)
+working_directory: "~/case_4/doepipeline_output_step2"
+
+# The name of the results file (containing the response values). This file should be structured like:
+# RESPONSE1,VALUE
+# RESPONSE2,VALUE
+results_file: "results.txt"
+
+# Specify the names of the different pipeline steps to be run
+pipeline:
+    - VariantFiltration
+    - Happy
+    - SummarizeResponse
+
+# The first pipeline step
+# Here, VariantFiltration is executed with varying values for the parameters QD, FS, ReadPosRankSum, and SOR
+VariantFiltration:
+
+    # Define the script that should be run for this step.
+    script: >
+        java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
+            -T VariantFiltration \
+            -R ~/case_4/data/ucsc.hg19.fasta \
+            -V [VCF FROM STEP1].vcf \
+            --filterExpression "QD < {% QD %}" \
+            --filterName "QD_Filter" \
+            --filterExpression "FS > {% FS %}" \
+            --filterName "FS_Filter" \
+            --filterExpression "ReadPosRankSum < {% RPRS %}" \
+            --filterName "RPRS_Filter" \
+            --filterExpression "SOR > {% SOR %}" \
+            --filterName "SOR_Filter" \
+            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+
+    # Specify the factors that are used in this script.
+    # We substitute these factors in the script with the values given by the experimental design.
+    factors:
+        QD:
+            substitute: true
+        FS:
+            substitute: true
+        RPRS:
+            substitute: true
+        SOR:
+            substitute: true
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        t: 00:15:00
+        o: case_4_step2_VariantFiltration_slurm.out
+        e: case_4_step2_VariantFiltration_slurm.error
+
+# The second pipeline step
+Happy:
+
+    # Define the script that should be run for this step.
+    script: >
+        hap.py \
+            -r ~/case_4/data/ucsc.hg19.fasta \
+            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
+            --threads 4 \
+            -f ~/case_4/data/hg19.hybrid.bed.gz \
+            ~/case_4/data/hg19.hybrid_decomposed_chr1_indels.vcf \
+            ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: PROJECT
+        n: 1
+        c: 4
+        t: 00:10:00
+        o: case_4_step2_Happy_slurm.out
+        e: case_4_step2_Happy_slurm.error
+
+# The third step of the pipeline
+SummarizeResponse:
+
+    # Define the script that should be run for this step.
+    script: >
+        cut -d"," -f14 ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
+        | head -n 3| tail -n 1 | (read pipe; echo F1,$pipe) > {% results_file %}
 ```
 </p>
 </details>
