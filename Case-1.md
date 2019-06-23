@@ -233,6 +233,7 @@ _YAML="${_WORKDIR}/yaml/case_1.yaml"
 _LOG="${_OUTDIR}/case_1.log"
 _ITERS="10"
 _SCREENING_REDUCTION="8"
+_SHRINKAGE="0.9"
 
 
 # Create output directory if needed
@@ -242,7 +243,7 @@ if [ ! -d ${_OUTDIR} ]; then
 fi
 
 # Run doepipeline
-doepipeline -e slurm --screening_reduction ${_SCREENING_REDUCTION} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
+doepipeline -e slurm -s ${_SHRINKAGE} --screening_reduction ${_SCREENING_REDUCTION} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
 
 ```
 </p>
