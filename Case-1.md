@@ -41,6 +41,7 @@ design:
     # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
     # Type: ordinal (integer), qualitative (categorical), quantitative (float)
     factors:
+
         # Factor 'KMER' is varied between 20 and 90
         KMER:
             min: 20
