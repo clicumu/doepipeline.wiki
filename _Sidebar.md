@@ -1,8 +1,6 @@
 * [Home](https://github.com/clicumu/doepipeline/wiki/Home)
 * [Using *doepipeline*](https://github.com/clicumu/doepipeline/wiki/Using-doepipeline)
   * [Installation](https://github.com/clicumu/doepipeline/wiki/Installation)
-  * [Screening phase](https://github.com/clicumu/doepipeline/wiki/Screening-phase)
-  * [Optimization phase](https://github.com/clicumu/doepipeline/wiki/Optimization-phase)
   * [Configuration file](https://github.com/clicumu/doepipeline/wiki/Configuration-file)
     * [Detailed configuration](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration)
   * [Running *doepipeline*](https://github.com/clicumu/doepipeline/wiki/Running)
