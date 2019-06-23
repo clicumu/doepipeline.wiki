@@ -32,7 +32,7 @@ Please make sure that the file paths and SLURM details in the YAML file are in l
 <details><summary>case_1.yaml</summary><p>
 
 ```yml
-# Specify the experiment
+# Specify the experimental design
 design:
     type: ccf
 
