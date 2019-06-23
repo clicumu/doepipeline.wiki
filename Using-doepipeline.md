@@ -62,7 +62,7 @@ If the best point in the iteration is close to the edge of the current design sp
 
 ##### Shrinkage
 
-The design space will be shrunk between optimization phase iterations. This is done in order to reduce the risk of *doepipeline* getting stuck and moving back and forth iterations, and to make later iterations more fine-grained. By default, the design space is shrunk by 10% between each oprimization phase iteration but this can be controlled by specifying the `--shrinkage [0.9-1.0]` in the *doepipeline* command. For example, to shrink the design space by 5%, set the shrinkage to 0.95. To remove it completely, set it to 1. **Recommendation**: we have found that setting the shrinkage to 0.9 (default) is sufficient.
+The design space can be shrunk between optimization phase iterations. This can be useful to reduce the risk of *doepipeline* getting stuck and moving back and forth between iterations, and to make later iterations more fine-grained. The shrinkage can be controlled by specifying `--shrinkage [0.9-1.0]` in the *doepipeline* command. For example, to shrink the design space by 5%, set the shrinkage to 0.95. **Recommendation**: we have found that setting the shrinkage to 0.9 (10% shrinkage) is sufficient.
 
 ### A note on using multiple responses
 
