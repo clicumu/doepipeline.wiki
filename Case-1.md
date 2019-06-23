@@ -9,8 +9,6 @@ If you want to follow this example, make sure to have the following softwares in
 - [fastaq]
 - [seqstats]
 
-Additionally, make sure the file paths are in line with your own setup.
-
 ## Data preparation
 
 The sequence data used for this case is available under BioProject accession [PRJNA16087] (SRA run accession [SRR518502]).
@@ -28,6 +26,8 @@ seqtk sample -s100 SRR518502_2.fastq 950000 > SRR518502_sample_2.fastq
 ```
 
 ## YAML configuration file
+
+Please make sure that the file paths and SLURM details in the YAML file are in line with your own setup.
 
 <details><summary>case_1.yaml</summary><p>
 
@@ -104,7 +104,7 @@ design:
             target: 35000
 
 # Set the working directory (all output goes here)
-working_directory: "~/case_1/assembly_output"
+working_directory: "~/case_1/doepipeline_output"
 
 # The name of the results file (containing the response values). This file should be structured like:
 # RESPONSE1,VALUE
@@ -127,7 +127,7 @@ ABYSS:
             l={% MIAL %} \
             n={% MIPA %} \
             j=14 \
-            name=FSC200 \
+            name=case_1 \
             in="~/case_1/data/SRR518502_sample_1.fastq ~/case_1/data/SRR518502_sample_1.fastq"
 
     # Specify the factors that are used in this script.
@@ -144,20 +144,20 @@ ABYSS:
 
     # If running through SLURM, specify the SLURM details you need.
     SLURM:
-        A: snic2018-8-159
+        A: PROJECT
         n: 14
         t: 00:15:00
-        o: slurm_ABYSS-PE.out
-        e: slurm_ABYSS-PE.error
+        o: case_1_slurm.out
+        e: case_1_slurm.error
 
 CalculateResponse:
 
     # Define the script that should be run for this step
     script: >
-        ~/case_1/bin/Fastaq/scripts/fastaq filter --min_length 1000 FSC200-scaffolds.fa FSC200_l1000-scaffolds.fasta;
-        ~/case_1/bin/seqstats/seqstats FSC200_l1000-scaffolds.fasta > FSC200_l1000-scaffolds_seqstats.fasta;
-        python ~/case_1/bin/response_scoring_nSeq-tSeq-n50.py \
-          -f FSC200_l1000-scaffolds_seqstats.fasta \
+        ~/case_1/bin/Fastaq/scripts/fastaq filter --min_length 1000 case_1-scaffolds.fa case_1_l1000-scaffolds.fasta;
+        ~/case_1/bin/seqstats/seqstats case_1_l1000-scaffolds.fasta > case_1_l1000-scaffolds_seqstats.fasta;
+        python ~/case_1/bin/case_1_scoring.py \
+          -f case_1_l1000-scaffolds_seqstats.fasta \
           -o {% results_file %};
 ```
 </p>
@@ -165,7 +165,9 @@ CalculateResponse:
 
 ## Scripts
 
-<details><summary>response_scoring_nSeq-tSeq-n50.py</summary><p>
+The following script (case_1_scoring.py) is used in the pipeline step CalculateResponse (see case_1.yaml) to create the result file.
+
+<details><summary>case_1_scoring.py</summary><p>
 
 ```python
 #!/usr/bin/env python
@@ -202,9 +204,46 @@ write_result(result, args.outfile)
 </p>
 </details>
 
-## Results
+## Executing *doepipeline*
 
-## Conclusions
+The following script (case_1.sbatch) is used to run doepipeline in a SLURM environment. Please make sure that the file paths and SLURM details are in line with your own setup.
+
+<details><summary>case_1.sbatch</summary><p>
+
+```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -t 05:00:00
+#SBATCH -J case_1_doepipeline
+#SBATCH -o case_1_doepipeline.out
+#SBATCH -e case_1_doepipeline.error
+
+set -e
+set -x
+
+# Changes here
+_WORKDIR="~/case_1"
+_OUTDIR="${_WORKDIR}/doepipeline_output"
+_YAML="${_WORKDIR}/yaml/case_1.yaml"
+_LOG="${_OUTDIR}/case_1.log"
+_ITERS="10"
+_SCREENING_REDUCTION="8"
+
+
+# Create output directory if needed
+if [ ! -d ${_OUTDIR} ]; then
+  echo "Creating working directory: ${_OUTDIR}"
+  mkdir ${_OUTDIR}
+fi
+
+# Run doepipeline
+doepipeline -e slurm --screening_reduction ${_SCREENING_REDUCTION} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
+
+```
+</p>
+</details>
 
 [PRJNA16087]: https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA16087
 [SRR518502]: https://trace.ncbi.nlm.nih.gov/Traces/sra/?run=SRR518502
