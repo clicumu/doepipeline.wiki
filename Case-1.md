@@ -6,20 +6,190 @@ The sequence data used for this case is available under BioProject accession [PR
 
 Download sequence data from the SRA using the [SRA-toolkit]:
 ```
-fasterq-dump SRR518502
+fasterq-dump --outdir ~/case_1/data SRR518502
 ```
 
 Subsample the read set to approximately 100X coverage using [seqtk]:
 ```
+cd ~/case_1/data
 seqtk sample -s100 SRR518502_1.fastq 950000 > SRR518502_sample_1.fastq
 seqtk sample -s100 SRR518502_2.fastq 950000 > SRR518502_sample_2.fastq
 ```
 
-## Configuration
+## YAML configuration file
 
+<details><summary>case_1.yaml</summary><p>
+
+```yml
+# Specify the experiment
+design:
+    type: ccf
+
+    # Each factor to vary is specified here.
+    # Min/max: the smallest/largest values allowed
+    # Low_init/high_init: the initial design space min and max. Is only used when not running the GSD screening step in the beginning.
+    # Type: ordinal (integer), qualitative (categorical), quantitative (float)
+    factors:
+        # Factor 'KMER' is varied between 20 and 90
+        KMER:
+            min: 20
+            max: 90
+            low_init: 10
+            high_init: 50
+            type: ordinal
+
+        # Factor 'MIKC' is varied between 2 and 15
+        MIKC:
+            min: 2
+            max: 15
+            low_init: 4
+            high_init: 8
+            type: quantitative
+
+        # Factor 'MIAL' is varied between 20 and 60
+        MIAL:
+            min: 20
+            max: 60
+            low_init: 30
+            high_init: 50
+            type: ordinal
+
+        # Factor 'MIPA' is varied between 5 and 15
+        MIPA:
+            min: 5
+            max: 15
+            low_init: 8
+            high_init: 12
+            type: ordinal
+
+    # Define the responses
+    responses:
+
+        # Response 'tSeq' represents the total sequence in the assembly
+        # Should be maximized
+        # Min accepted value is 1,850,000 bp
+        # The goal is the reference genome size (1,894,157 bp)
+        tSeq:
+            criterion: maximize
+            low_limit: 1850000
+            target: 1894157
+
+        # Response 'nSeq' represents how many contigs are in the assembly
+        # Should be minimized
+        # Max accepted value is 100
+        # Goal is to have 90 contigs
+        nSeq:
+            criterion: minimize
+            high_limit: 100
+            target: 90
+
+        # Response 'N50' represents the assembly quality in terms of contiguity
+        # Should be maximized
+        # Should at least be 30,000 bp
+        # Goal is 35,000 bp
+        N50:
+            criterion: maximize
+            low_limit: 30000
+            target: 35000
+
+# Set the working directory (all output goes here)
+working_directory: "~/case_1/assembly_output"
+
+# The name of the results file (containing the response values). This file should be structured like:
+# RESPONSE1,VALUE
+# RESPONSE2,VALUE
+results_file: "results.txt"
+
+# Specify the names of the different pipeline steps to be run
+pipeline:
+    - ABYSS
+    - CalculateResponse
+
+# The first pipeline step
+ABYSS:
+
+    # Define the script that should be run for this step
+    script: >
+        abyss-pe \
+            k={% KMER %} \
+            c={% MIKC %} \
+            l={% MIAL %} \
+            n={% MIPA %} \
+            j=14 \
+            name=FSC200 \
+            in="~/case_1/data/SRR518502_sample_1.fastq ~/case_1/data/SRR518502_sample_1.fastq"
+
+    # Specify the factors that are used in this script.
+    # We substitute these factors in the script with the values given by the experimental design.
+    factors:
+        KMER:
+            substitute: true
+        MIKC:
+            substitute: true
+        MIAL:
+            substitute: true
+        MIPA:
+            substitute: true
+
+    # If running through SLURM, specify the SLURM details you need.
+    SLURM:
+        A: snic2018-8-159
+        n: 14
+        t: 00:15:00
+        o: slurm_ABYSS-PE.out
+        e: slurm_ABYSS-PE.error
+
+CalculateResponse:
+
+    # Define the script that should be run for this step
+    script: >
+        ~/case_1/bin/Fastaq/scripts/fastaq filter --min_length 1000 FSC200-scaffolds.fa FSC200_l1000-scaffolds.fasta;
+        ~/case_1/bin/seqstats/seqstats FSC200_l1000-scaffolds.fasta > FSC200_l1000-scaffolds_seqstats.fasta;
+        python ~/case_1/bin/response_scoring_nSeq-tSeq-n50.py \
+          -f FSC200_l1000-scaffolds_seqstats.fasta \
+          -o {% results_file %};
 ```
-yaml file
+</p>
+</details>
+
+## Scripts
+
+<details><summary>response_scoring_nSeq-tSeq-n50.py</summary><p>
+
+```python
+#!/usr/bin/env python
+
+import os, sys, argparse
+import pyfasta
+
+parser = argparse.ArgumentParser(description='summarize responses from scaffolding')
+parser.add_argument('-f', '--infile', help='result file from seqstats', required=True)
+parser.add_argument('-o', '--outfile', help='doepipeline compatible result file', required=True)
+args = parser.parse_args()
+
+def read_result(result_file):
+    """put each row of the result file as a key:value pair of a dictionary"""
+    result_dict = {}
+    with open(result_file, 'r') as f:
+        for row in f:
+            row = row.strip()
+            row = row.rstrip(" bp")
+            key, value = row.split(":")
+            value = value.strip()
+            result_dict[key] = value
+    return result_dict
+
+def write_result(result_dict, outfile):
+    with open(outfile, 'w') as f:
+        f.write('tSeq,{}\n'.format(result_dict['Total seq']))
+        f.write('nSeq,{}\n'.format(result_dict['Total n']))
+        f.write('N50,{}\n'.format(result_dict['N 50']))
+
+result = read_result(args.infile)
+write_result(result, args.outfile)
 ```
+</p>
+</details>
 
 ## Results
 
