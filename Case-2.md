@@ -72,7 +72,7 @@ design:
             high_init: 80
             type: ordinal
 
-# Define the responses
+    # Define the responses
     responses:
 
         # Response 'N50' represents the assembly quality in terms of contiguity
