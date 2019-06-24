@@ -1,3 +1,4 @@
+
 # Genetic variant calling
 
 ## Before you start
@@ -6,8 +7,138 @@ This example runs through SLURM on a linux based compute cluster.
 
 If you want to follow this example, make sure to have the following softwares installed:
 
-- [Hap.py]
 - [GATK] (version 3.8-1 was used in the publication)
+- [Hap.py]
+- [Picard]
+- [BWA-mem]
+
+## Data preparation
+
+The sequence data used for this case is available under the ENA study accession [ERP001960] (run accession [ERR194147]).
+
+#### Download sequence data from the ENA
+```
+wget -P ~/case_4/data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_1.fastq.gz
+wget -P ~/case_4/data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_2.fastq.gz
+```
+
+#### Download human reference genome and supporting files from the GATK bundle
+
+As per the instructions at the [GATK bundle documentation], to access the bundle on the FTP server, use the following login credentials in your favorite FTP client:
+```
+	location: ftp.broadinstitute.org/bundle
+	username: gsapubftp-anonymous
+	password:
+```
+Or, if you use your browser as FTP client, make sure to include the login information in the address. This should work as a direct link (leave password empty):
+
+[ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19)
+
+Download the following files:
+
+- 
+
+### Getting to analysis ready reads
+
+#### Convert fastq files to unmapped bam (uBAM)
+
+<details><summary>case_4_data_prep_1_fastq2uBAM.sbatch</summary><p>
+
+```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -c 2
+#SBATCH -t 12:00:00
+#SBATCH -J fastq2uBAM
+#SBATCH -o fastq2uBAM.out
+#SBATCH -e fastq2uBAM.error
+
+set -e
+set -x
+
+_PICARD="~/case_4/bin/picard-2.18.1/picard.jar"
+_DATA="~/case_4/data"
+_TMP="/scratch"
+
+java -Xmx8G -jar ${_PICARD} FastqToSam \
+    FASTQ=${_DATA}/ERR194147_1.fastq.gz \
+    FASTQ2=${_DATA}/ERR194147_2.fastq.gz \
+    OUTPUT=${_DATA}/ERR194147_unmapped.bam \
+    READ_GROUP_NAME=RG1 \
+    SAMPLE_NAME=NA12878 \
+    LIBRARY_NAME=LIB1 \
+    PLATFORM_UNIT=L1 \
+    PLATFORM=ILLUMINA \
+    TMP_DIR=${_TMP}
+```
+</p>
+</details>
+
+#### Mark Illumina adapters
+
+<details><summary>case_4_data_prep_1_markAdaptorSequences.sbatch</summary><p>
+
+```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -c 2
+#SBATCH -t 12:00:00
+#SBATCH -J markAdaptorSequences
+#SBATCH -o markAdaptorSequences.out
+#SBATCH -e markAdaptorSequences.error
+
+set -e
+set -x
+
+_PICARD="~/case_4/bin/picard-2.18.1/picard.jar"
+_DATA="~/case_4/data"
+_TMP="/scratch"
+_INBAM="${_DATA}/ERR194147_unmapped.bam"
+_OUTBAM="${_DATA}/ERR194147_markIlluminaAdapters.bam"
+_OUTMETRICS="${_DATA}/ERR194147_markIlluminaAdapters_metrics.txt"
+
+java -Xmx8G -jar ${_PICARD} MarkIlluminaAdapters \
+    I=${_INBAM} \
+    O=${_OUTBAM} \
+    M=${_OUTMETRICS} \
+    TMP_DIR=${_TMP}
+```
+</p>
+</details>
+
+<details><summary></summary><p>
+
+```bash
+```
+</p>
+</details>
+
+<details><summary></summary><p>
+
+```bash
+```
+</p>
+</details>
+
+#### Download truth variant call set
+
+The truth set along with the confident regions is available from the Platinum Genomes:
+
+```
+# Truth set:
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz.tbi
+
+# Confident regions:
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz.tbi
+```
+
+
 
 ## YAML configuration files
 
@@ -421,3 +552,8 @@ doepipeline -e slurm --screening_reduction ${_REDUCTION_FACTOR} -m greedy -l ${_
 
 [Hap.py]: https://github.com/Illumina/hap.py
 [GATK]: https://software.broadinstitute.org/gatk/documentation/quickstart?v=3
+[ERP001960]: https://www.ebi.ac.uk/ena/data/view/PRJEB3381
+[ERR194147]: https://www.ebi.ac.uk/ena/data/view/ERR194147
+[Picard]: https://broadinstitute.github.io/picard/
+[BWA-mem]: http://bio-bwa.sourceforge.net/
+[GATK bundle documentation]: https://software.broadinstitute.org/gatk/download/bundle
