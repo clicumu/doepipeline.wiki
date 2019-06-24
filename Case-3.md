@@ -2,6 +2,12 @@
 
 ## Before you start
 
+This example runs through SLURM on a linux based compute cluster.
+
+If you want to follow this example, make sure to have the following softwares installed:
+
+- [KrakenUniq](https://github.com/fbreitwieser/krakenuniq)
+
 ## Data preperation
 
 Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
