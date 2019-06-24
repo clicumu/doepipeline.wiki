@@ -205,7 +205,6 @@ _WORKDIR="~/case_2"
 _OUTDIR="${_WORKDIR}/doepipeline_output"
 _YAML="${_WORKDIR}/yaml/case_2.yaml"
 _LOG="${_OUTDIR}/case_2.log"
-_ITERS="10"
 _REDUCTION_FACTOR=8
 _SHRINKAGE="0.9"
 
@@ -216,8 +215,7 @@ if [ ! -d ${_OUTDIR} ]; then
 fi
 
 # Run doepipeline
-doepipeline -e slurm -s ${_SHRINKAGE} -m greedy -i ${_ITERS} -l ${_LOG} ${_YAML}
-
+doepipeline -e slurm -s ${_SHRINKAGE} -m greedy -l ${_LOG} ${_YAML}
 ```
 </p>
 </details>
