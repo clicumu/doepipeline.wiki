@@ -10,15 +10,25 @@ If you want to follow this example, make sure to have the following softwares in
 
 ## Data preperation
 
-Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
+Download the MinION reads from the SRA (run accession [SRR9290761](https://trace.ncbi.nlm.nih.gov/Traces/sra/?run=SRR9290761) and [SRR9290851](https://trace.ncbi.nlm.nih.gov/Traces/sra/?run=SRR9290851)):
 
-#### Download data
 ```
-wget <data source>
-##### If nessesary parse the data to replicate the test data using nanopore_max_length.py (SEED is set)
+# FSC200
+wget -P ~/case_3/data https://sra-download.ncbi.nlm.nih.gov/traces/sra3/SRZ/009290/SRR9290761/CEPA-francisella-FSC200_20171107.fastq
+
+# FSC454
+wget -P ~/case_3/data https://sra-download.ncbi.nlm.nih.gov/traces/sra23/SRZ/009290/SRR9290851/CEPA-francisella-FSC454_20180201.fastq
+```
+
+To replicate the test data, parse the data using nanopore_max_length.py (see scripts below) (SEED is set):
+
+```
 python nanopore_max_length.py CEPA-francisella-FSC200_20171107.fastq target.fastq 50000
 python nanopore_max_length.py CEPA-francisella-FSC454_20180201.fastq near_neighbor.fastq 15000
 ```
+
+Parse the data using the nanopore_max_length.py script
+
 ## Scripts
 
 <details><summary>nanopore_max_length.py</summary><p>
