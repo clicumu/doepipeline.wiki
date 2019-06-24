@@ -313,8 +313,8 @@ if __name__ == '__main__':
 </p>
 </details>
 
+## YAML configuration file
 
-## Configuration
 <details><summary>config.yaml</summary><p>
 
 ```yml
@@ -498,22 +498,19 @@ CalculateResponse:
 ```
 </p></details>
 
-<details><summary>Submit_script.sh</summary>
-<p>
+## Executing *doepipeline*
 
-```
+<details><summary>Submit_script.sh</summary><p>
+
+```bash
 #!/bin/bash -l
 
-#SBATCH -A <proj>
+#SBATCH -A PROJECT
 #SBATCH -n 1
 #SBATCH -t 3-00:00:00
 #SBATCH -J optimizeKrakenuniq_nano_auto_final
 #SBATCH -o optimizeKrakenuniq_nano_auto_final.out
 #SBATCH -e optimizeKrakenuniq_nano_auto_final.error
-#SBATCH --mail-user <email>
-#SBATCH --mail-type=ALL
-
-conda activate krakenuniq
 
 set -e
 set -x
