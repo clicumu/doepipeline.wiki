@@ -543,13 +543,3 @@ echo "Finishing analysis $(date)"
 
 </p>
 </details>
-
-For grid search add  #"--screening_reduction 1" to the reduction parameter in the submit script
-
-## Results
-
-The grid and auto screen both ran for three iterations resulting in the same optimized value in iteration two, however using grid search more than three times the amount of experiments was required. The two approaches resulted in two different values of precision, however both resulting in the same F1 score suggesting that either this factor is not important or that there are at least two local optima of this factor.
-
-
-## Conclusions
-The doepipeline optimization program is an efficient way of reducing the number of experiments, hence also time and compute power, required for parameter optimization. It does find the same optimized value compared to a simple grid search, but with less experiments. The program was able to optimize the parameter settings from standard to better fit the used of MinION data increasing the F1 accuracy and precision score by 0.065% to 0.994341 using KrakenUniq (v1.5.2).
