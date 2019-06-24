@@ -22,6 +22,20 @@ wget -P ~/case_4/data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194
 wget -P ~/case_4/data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_2.fastq.gz
 ```
 
+#### Download truth variant call set
+
+The truth set along with the confident regions is available from the Platinum Genomes:
+
+```
+# Truth set:
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz.tbi
+
+# Confident regions:
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz
+wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz.tbi
+```
+
 #### Download human reference genome and supporting files from the GATK bundle
 
 As per the instructions at the [GATK bundle documentation], to access the bundle on the FTP server, use the following login credentials in your favorite FTP client:
@@ -36,11 +50,21 @@ Or, if you use your browser as FTP client, make sure to include the login inform
 
 Download the following files:
 
-- 
+- [ucsc.hg19.fasta.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/ucsc.hg19.fasta.gz)
+- [ucsc.hg19.fasta.fai.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/ucsc.hg19.fasta.fai.gz)
+- [ucsc.hg19.dict.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/ucsc.hg19.dict.gz)
+- [1000G_phase1.indels.hg19.sites.vcf.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/1000G_phase1.indels.hg19.sites.vcf.gz)
+- [1000G_phase1.indels.hg19.sites.vcf.idx.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/1000G_phase1.indels.hg19.sites.vcf.idx.gz)
+- [dbsnp_138.hg19.vcf.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/dbsnp_138.hg19.vcf.gz)
+- [dbsnp_138.hg19.vcf.idx.gz](ftp://gsapubftp-anonymous@ftp.broadinstitute.org/bundle/hg19/dbsnp_138.hg19.vcf.idx.gz)
+
+Decompress the files for the scripts in the next section to work.
 
 ### Getting to analysis ready reads
 
-#### Convert fastq files to unmapped bam (uBAM)
+This section provides scripts that perform the data preprocessing. We go from the downloaded FASTQ files to analysis ready reads.
+
+#### 1. Convert fastq files to unmapped bam (uBAM)
 
 <details><summary>case_4_data_prep_1_fastq2uBAM.sbatch</summary><p>
 
@@ -76,7 +100,7 @@ java -Xmx8G -jar ${_PICARD} FastqToSam \
 </p>
 </details>
 
-#### Mark Illumina adapters
+#### 2. Mark Illumina adapters
 
 <details><summary>case_4_data_prep_1_markAdaptorSequences.sbatch</summary><p>
 
@@ -110,35 +134,187 @@ java -Xmx8G -jar ${_PICARD} MarkIlluminaAdapters \
 </p>
 </details>
 
-<details><summary></summary><p>
+#### 3. Create clean BAM file
+
+This step is three steps in one.
+
+-   1: Create a FASTQ from the uBAM (Picard SamToFastq)
+-   2: Map the FASTQ to the reference genome (BWA MEM)
+-   3: Merge the mapped BAM with the unmapped BAM (Picard MergeBamAlignment)
+
+<details><summary>case_4_data_prep_3_mapAndMerge.sbatch</summary><p>
 
 ```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -c 14
+#SBATCH -t 24:00:00
+#SBATCH -J mapAndMerge
+#SBATCH -o mapAndMerge.out
+#SBATCH -e mapAndMerge.error
+
+set -e
+set -x
+set -o pipefail
+
+_BWA="~/case_4/bin/bwa/bwa"
+_PICARD="~/case_4/bin/picard-2.18.1/picard.jar"
+_DATA="~/case_4/data"
+_REF="${_DATA}/ucsc.hg19.fasta"
+_TMP="/scratch"
+_MAPPEDBAM="${_DATA}/ERR194147_markIlluminaAdapters.bam"
+_UNMAPPEDBAM="${_DATA}/ERR194147_unmapped.bam"
+_MERGEDBAM="${_DATA}/ERR194147_merged.bam"
+_BWATHREADS=12
+
+# Overview of command structure:
+# [SamToFastq] | [BWA-MEM] | [MergeBamAlignment]
+
+java -Xmx8G -jar ${_PICARD} SamToFastq \
+    I=${_MAPPEDBAM} \
+    FASTQ=/dev/stdout \
+    CLIPPING_ATTRIBUTE=XT \
+    CLIPPING_ACTION=2 \
+    INTERLEAVE=true \
+    TMP_DIR=${_TMP} | \
+${_BWA} mem -M -t ${_BWATHREADS} -p ${_REF} /dev/stdin | \
+java -Xmx16G -jar ${_PICARD} MergeBamAlignment \
+    ALIGNED_BAM=/dev/stdin \
+    UNMAPPED_BAM=${_UNMAPPEDBAM} \
+    OUTPUT=${_MERGEDBAM} \
+    R=${_REF} \
+    CREATE_INDEX=true \
+    ADD_MATE_CIGAR=true \
+    CLIP_ADAPTERS=false \
+    CLIP_OVERLAPPING_READS=true \
+    INCLUDE_SECONDARY_ALIGNMENTS=true \
+    MAX_INSERTIONS_OR_DELETIONS=-1 \
+    PRIMARY_ALIGNMENT_STRATEGY=MostDistant \
+    ATTRIBUTES_TO_RETAIN=XS \
+    TMP_DIR=${_TMP}
 ```
 </p>
 </details>
 
-<details><summary></summary><p>
+#### 4. Mark duplicates
+
+<details><summary>case_4_data_prep_4_markDuplicates.sbatch</summary><p>
 
 ```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -c 2
+#SBATCH -t 24:00:00
+#SBATCH -J markDuplicates
+#SBATCH -o markDuplicates.out
+#SBATCH -e markDuplicates.error
+
+set -e
+set -x
+
+_BWA="~/case_4/bin/bwa/bwa"
+_PICARD="~/case_4/bin/picard-2.18.1/picard.jar"
+_DATA="~/case_4/data"
+_MERGEDBAM="${_DATA}/ERR194147_merged.bam"
+_DEDUPPEDBAM="${_DATA}/ERR194147_markDuplicates.bam"
+_METRICS="${_DATA}/ERR194147_markDuplicates.metrics"
+
+java -Xmx8G -jar ${_PICARD} MarkDuplicates \
+    INPUT=${_MERGEDBAM} \
+    OUTPUT=${_DEDUPPEDBAM} \
+    METRICS_FILE=${_METRICS}
+
+java -jar ${_PICARD} BuildBamIndex \
+    INPUT=${_DEDUPPEDBAM}
 ```
 </p>
 </details>
 
-#### Download truth variant call set
+#### 5. Base Quality Score Recalibration (BQSR)
 
-The truth set along with the confident regions is available from the Platinum Genomes:
+Run BQSR for chromosome 1.
 
+<details><summary>case_4_data_prep_5_BQSR.sbatch</summary><p>
+
+```bash
+#!/bin/bash -l
+
+#SBATCH -A PROJECT
+#SBATCH -n 16
+#SBATCH -t 2-00:00:00
+#SBATCH -J baseQualityScoreRecalibration
+#SBATCH -o baseQualityScoreRecalibration.out
+#SBATCH -e baseQualityScoreRecalibration.error
+
+set -e
+set -x
+
+_GATK="~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar"
+_DATA="~/case_4/data"
+_DEDUPPEDBAM="${_DATA}/ERR194147_markDuplicates.bam"
+_1000G="${_DATA}/1000G_phase1.indels.hg19.sites.vcf"
+_REF="${_DATA}/ucsc.hg19.fasta"
+_CHROM="chr1"
+_THREADS=16
+_BQSRTABLEONE="${_DATA}/ERR194147_markDuplicates_bqsr-pass-1.table"
+_BQSRTABLETWO="${_DATA}/ERR194147_markDuplicates_bqsr-pass-2.table"
+_BQSRPLOTS="${_DATA}/ERR194147_markDuplicates_BQSR.pdf"
+_RECALIBRATEDBAM="${_DATA}/ERR194147_markDuplicates_BQSR_chr1.bam"
+_DBSNP="${_DATA}/dbsnp_138.hg19.vcf"
+_INTERMEDIATECSV="${_DATA}/ERR194147_markDuplicates_BQSR.csv"
+
+
+### BASE QUALITY SCORE RECALIBRATION
+
+# First run of BaseRecalibrator
+java -Xmx32G -jar ${_GATK} \
+  -T BaseRecalibrator \
+  -R ${_REF} \
+  -I ${_DEDUPPEDBAM} \
+  -knownSites ${_DBSNP} \
+  -knownSites ${_1000G} \
+  -bqsrBAQGOP 30 \
+  -nct ${_THREADS} \
+  -o ${_BQSRTABLEONE}
+
+# Second run of BaseRecalibrator
+java -Xmx32G -jar ${_GATK} \
+  -T BaseRecalibrator \
+  -R ${_REF} \
+  -I ${_DEDUPPEDBAM} \
+  -knownSites ${_DBSNP} \
+  -knownSites ${_1000G} \
+  -bqsrBAQGOP 30 \
+  -nct ${_THREADS} \
+  -BQSR ${_BQSRTABLEONE} \
+  -o ${_BQSRTABLETWO}
+
+# Produce plots
+java -jar ${_GATK} \
+  -T AnalyzeCovariates \
+  -R ${_REF} \
+  -l DEBUG \
+  -csv ${_INTERMEDIATECSV} \
+  -before ${_BQSRTABLEONE} \
+  -after ${_BQSRTABLETWO} \
+  -plots ${_BQSRPLOTS}
+
+# Apply base recalibration
+java -Xmx32G -jar ${_GATK} \
+  -T PrintReads \
+  -R ${_REF} \
+  -I ${_DEDUPPEDBAM} \
+  -L ${_CHROM} \
+  -nct ${_THREADS} \
+  -BQSR ${_BQSRTABLEONE} \
+  -o ${_RECALIBRATEDBAM}
 ```
-# Truth set:
-wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz
-wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.vcf.gz.tbi
-
-# Confident regions:
-wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz
-wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz.tbi
-```
-
-
+</p>
+</details>
 
 ## YAML configuration files
 
@@ -222,7 +398,7 @@ HaplotypeCaller:
         java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
             -T HaplotypeCaller \
             -R ~/case_4/data/ucsc.hg19.fasta \
-            -I ~/case_4/data/ERR194147_hg19_markDuplicates_BQSR_chr1.bam \
+            -I ~/case_4/data/ERR194147_markDuplicates_BQSR_chr1.bam \
             -L chr1 \
             -nct 16 \
             -globalMAPQ {% GMQ %} \
@@ -230,7 +406,7 @@ HaplotypeCaller:
             -minReadsPerAlignStart {% RAS %} \
             -stand_call_conf {% SCC %} \
             --genotyping_mode DISCOVERY \
-            -o ERR194147_hg19_chr1_HC-RAW.vcf
+            -o ERR194147_chr1_HC-RAW.vcf
 
     # Specify the factors that are used in this script.
     # We substitute these factors in the script with the values given by the experimental design.
@@ -262,9 +438,9 @@ SelectVariants:
         java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
             -T SelectVariants \
             -R ~/case_4/data/ucsc.hg19.fasta \
-            -V ERR194147_hg19_chr1_HC-RAW.vcf \
+            -V ERR194147_chr1_HC-RAW.vcf \
             -selectType INDEL \
-            -o ERR194147_hg19_chr1_HC-RAW_indels.vcf
+            -o ERR194147_chr1_HC-RAW_indels.vcf
 
     # If running through SLURM, specify the SLURM details you need.
     SLURM:
@@ -283,7 +459,7 @@ VariantFiltration:
         java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
             -T VariantFiltration \
             -R ~/case_4/data/ucsc.hg19.fasta \
-            -V ERR194147_hg19_chr1_HC-RAW_indels.vcf \
+            -V ERR194147_chr1_HC-RAW_indels.vcf \
             --filterExpression "QD < 2.0" \
             --filterName "QD_Filter" \
             --filterExpression "FS > 200.0" \
@@ -292,7 +468,7 @@ VariantFiltration:
             --filterName "RPRS_Filter" \
             --filterExpression "SOR > 10.0" \
             --filterName "SOR_Filter" \
-            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+            -o ERR194147_chr1_HC-RAW_indels_filtered.vcf
 
     # If running through SLURM, specify the SLURM details you need.
     SLURM:
@@ -309,11 +485,11 @@ Happy:
     script: >
         hap.py \
             -r ~/case_4/data/ucsc.hg19.fasta \
-            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
+            -o ERR194147_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
             --threads 4 \
             -f ~/case_4/data/hg19.hybrid.bed.gz \
             ~/case_4/data/hg19.hybrid_decomposed_chr1_indels.vcf \
-            ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+            ERR194147_chr1_HC-RAW_indels_filtered.vcf
 
     # If running through SLURM, specify the SLURM details you need.
     SLURM:
@@ -329,7 +505,7 @@ SummarizeResponse:
 
     # Define the script that should be run for this step.
     script: >
-        cut -d"," -f14 ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
+        cut -d"," -f14 ERR194147_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
         | head -n 3| tail -n 1 | (read pipe; echo F1,$pipe) > {% results_file %}
 ```
 </p>
@@ -421,7 +597,7 @@ VariantFiltration:
             --filterName "RPRS_Filter" \
             --filterExpression "SOR > {% SOR %}" \
             --filterName "SOR_Filter" \
-            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+            -o ERR194147_chr1_HC-RAW_indels_filtered.vcf
 
     # Specify the factors that are used in this script.
     # We substitute these factors in the script with the values given by the experimental design.
@@ -450,11 +626,11 @@ Happy:
     script: >
         hap.py \
             -r ~/case_4/data/ucsc.hg19.fasta \
-            -o ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
+            -o ERR194147_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf \
             --threads 4 \
             -f ~/case_4/data/hg19.hybrid.bed.gz \
             ~/case_4/data/hg19.hybrid_decomposed_chr1_indels.vcf \
-            ERR194147_hg19_chr1_HC-RAW_indels_filtered.vcf
+            ERR194147_chr1_HC-RAW_indels_filtered.vcf
 
     # If running through SLURM, specify the SLURM details you need.
     SLURM:
@@ -470,7 +646,7 @@ SummarizeResponse:
 
     # Define the script that should be run for this step.
     script: >
-        cut -d"," -f14 ERR194147_hg19_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
+        cut -d"," -f14 ERR194147_chr1_HC-RAW_indels_filtered__vs__hg19_hybrid_decomposed_chr1.vcf.summary.csv \
         | head -n 3| tail -n 1 | (read pipe; echo F1,$pipe) > {% results_file %}
 ```
 </p>
