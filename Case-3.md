@@ -1,7 +1,8 @@
 # k-mer taxonomic classification of ONT MinION reads
 
+## Before you start
+
 ## Data preperation
-Download of data etc.
 
 Download the MinION reads from SRA (publication: reference and parse the data using the nanopore_max_length.py script
 
