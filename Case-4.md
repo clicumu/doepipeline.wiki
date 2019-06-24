@@ -368,7 +368,7 @@ set -x
 _WORKDIR="~/case_2"
 _OUTDIR="${_WORKDIR}/doepipeline_output_step1"
 _YAML="${_WORKDIR}/yaml/case_4_step1.yaml"
-_LOG="${_OUTDIR}/case_4.log"
+_LOG="${_OUTDIR}/case_4_step1.log"
 _REDUCTION_FACTOR=8
 _SHRINKAGE="0.9"
 
@@ -386,8 +386,35 @@ doepipeline -e slurm --screening_reduction ${_REDUCTION_FACTOR} -m greedy -l ${_
 
 <details><summary>case_4_step2.sbatch</summary><p>
 
-```
+```bash
+#!/bin/bash -l
 
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -t 18:00:00
+#SBATCH -J case_4_step2_doepipeline
+#SBATCH -o case_4_step2_doepipeline.out
+#SBATCH -e case_4_step2_doepipeline.error
+
+set -e
+set -x
+
+# Changes here
+_WORKDIR="~/case_2"
+_OUTDIR="${_WORKDIR}/doepipeline_output_step2"
+_YAML="${_WORKDIR}/yaml/case_4_step2.yaml"
+_LOG="${_OUTDIR}/case_4_step2.log"
+_REDUCTION_FACTOR=8
+_SHRINK="0.9"
+
+# Create output directory if needed
+if [ ! -d ${_OUTDIR} ]; then
+  echo "Creating working directory: ${_OUTDIR}"
+  mkdir ${_OUTDIR}
+fi
+
+# Run doepipeline
+doepipeline -e slurm --screening_reduction ${_REDUCTION_FACTOR} -m greedy -l ${_LOG} -s ${_SHRINK} ${_YAML}
 ```
 </p>
 </details>
