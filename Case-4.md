@@ -1,5 +1,6 @@
-
 # Genetic variant calling
+
+This example case performs a sequential optimization using *doepipeline*. We optimize parameters of GATK's HaplotypeCaller and VariantFiltration tools for the purpose of calling indels. The optimization is performed on chromosome 1.
 
 ## Before you start
 
@@ -34,6 +35,26 @@ wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/201
 # Confident regions:
 wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz
 wget -P ~/case_4/data https://platinum-genomes.s3-eu-central-1.amazonaws.com/2017-1.0/hg19/hybrid/hg19.hybrid.bed.gz.tbi
+```
+
+Hap.py provides a normalization script (pre.py) that we apply to the truth set variants:
+```
+srun -A PROJECT -t 02:00:00 -n 1 -c 2 pre.py \
+	-r ~/case_4/data/ucsc.hg19.fasta \
+	~/case_4/data/hg19.hybrid.vcf.gz \
+	~/case_4/data/hg19.hybrid_decomposed.vcf.gz
+```
+
+Subset to chr 1 using GATK's SelectVariants:
+
+```
+srun -A PROJECT -t 02:00:00 -n 1 -c 2 \
+	java -jar ~/case_4/bin/GenomeAnalysisTK-3.8-1-0/GenomeAnalysisTK.jar \
+	-T SelectVariants \
+	-R ~/case_4/data/ucsc.hg19.fasta \
+	-V ~/case_4/data/hg19.hybrid_decomposed.vcf.gz \
+	-L chr1 \
+        -o ~/case_4/hg19.hybrid_decomposed_chr1.vcf
 ```
 
 #### Download human reference genome and supporting files from the GATK bundle
