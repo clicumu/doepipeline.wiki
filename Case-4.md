@@ -351,8 +351,35 @@ The following scripts (case_4_step1.sbatch, case_4_step1.sbatch) is used to run 
 
 <details><summary>case_4_step1.sbatch</summary><p>
 
-```
+```bash
+#!/bin/bash -l
 
+#SBATCH -A PROJECT
+#SBATCH -n 1
+#SBATCH -t 7-00:00:00
+#SBATCH -J case_4_step1_doepipeline
+#SBATCH -o case_4_step1_doepipeline.out
+#SBATCH -e case_4_step1_doepipeline.error
+
+set -e
+set -x
+
+# Changes here
+_WORKDIR="~/case_2"
+_OUTDIR="${_WORKDIR}/doepipeline_output_step1"
+_YAML="${_WORKDIR}/yaml/case_4_step1.yaml"
+_LOG="${_OUTDIR}/case_4.log"
+_REDUCTION_FACTOR=8
+_SHRINKAGE="0.9"
+
+# Create output directory if needed
+if [ ! -d ${_OUTDIR} ]; then
+  echo "Creating working directory: ${_OUTDIR}"
+  mkdir ${_OUTDIR}
+fi
+
+# Run doepipeline
+doepipeline -e slurm --screening_reduction ${_REDUCTION_FACTOR} -m greedy -l ${_LOG} -s ${_SHRINKAGE} ${_YAML}
 ```
 </p>
 </details>
