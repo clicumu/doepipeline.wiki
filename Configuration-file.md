@@ -7,6 +7,8 @@ Following key-value pairs are required in the config file:
 * [working_directory](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#working_directory)
 * [pipeline](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#pipeline)
 * [<pipeline step\>](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#job-name)
+
+
 <!--* [before_run](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#before_run) -->
 
 <!--`constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution. -->
@@ -110,11 +112,11 @@ Special paths available are:
         # This pipeline step should be run through SLURM.
         # Set the slurm parameters as you would otherwise do.
         slurm:
-	    A: <PROJECT>
-	    c: 2
-	    t: 00:40:00
-	    o: second_job_slurm.out
-	    e: second_job_slurm.error
+            A: <PROJECT>
+            c: 2
+            t: 00:40:00
+            o: second_job_slurm.out
+            e: second_job_slurm.error
 
 
     MyThirdJob:
