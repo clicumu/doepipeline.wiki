@@ -9,7 +9,8 @@ The following key-value pairs are required in the config file:
 * [working_directory](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#working_directory)
 * [pipeline](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#pipeline)
 * [<pipeline step\>](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#job-name)
-<!--* [before_run](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#before_run) -->
+
+<!--* [before_run](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#before_run)-->
 
 <!--`constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution. -->
 
@@ -70,29 +71,11 @@ Specification of each job that will be run in the order specified in `pipeline`.
         * `substitute: true`: Factor will be substituted using templating.
         * `script_option: --<option-name>`: A option flag will be appended to the script string. E.g., if `script_option: -a` is provided for factor `FactorA`, then `-a <value-of-FactorA>` will be appended to the script string.
 
-## before_run
-Optional. Specify setup. Valid keys are:
-* `environment_variables`: Key-value pairs of environment variables to be set prior to running pipeline.
-* `scripts`: Ordered list of scripts to run prior to running pipeline.
-
-
 ### Specifying factors within pipeline steps
 
 *doepipeline* uses a simple templating system for substituting factors and other values into scripts. Factors that should be  substituted is wrapped in `{% ... %}`.
 
 Factors are substituted using their names specified in the design. For example, if the value of `FactorA` should be passed as an argument to `my_script.sh`, the script specified in the pipeline step should be written as `my_script.sh {% FactorA %}` - *doepipeline* will then substitute the template with the value of the factor according to the experimental design.
-
-<!-- Special tags available for substitions are:
-* {% results_file %}: Will substitute the tag with the results-file for the current experiment.
-* Other constants specified under `constants` not written in capital letters. -->
-
-<!-- Path-substitutions can be used to use files available during the current iteration
-or other special directories. Values for path-substitution are indicated by capital letters
-and are used as following `{% DIRNAME filename %}`. This will substitute the tag with `DIRNAME/filename`. 
-Special paths available are:
-* `BASEDIR`: Path to the root working-directory, i.e. `working_directory`.
-* `WORKDIR`: Path to the current iterations working-directory.
-* Other constants specified under `constants` written in capital letters. -->
 
 ## Example configuration file
 
@@ -186,17 +169,3 @@ Special paths available are:
         # Make sure to save the response to the results_file.
         script: >
             python make_output.py -o {% results_file %}
-
-<!--FactorA:
-    # If script_option is given, the current factor value will be
-    # added as a option to the job-script.
-    script_option: --factor_a -->
-
-<!-- before_run:  # Optional setup.
-        environment_variables:
-            # Variables which will be set in the execution environment of
-            # the pipeline run.
-            MY_DIR: ~/my/dir/
-        scripts:
-            - ./a_script_to_run_before_starting.sh
-            - python a_second_one.py -->
