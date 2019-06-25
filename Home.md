@@ -10,7 +10,7 @@ Use *doepipeline* to:
  - Optimize parameter settings in a single tool, or a pipeline of tools
  - Optimize both qualitative and quantitative parameters
 
-[img placeholder]
+![doepipeline overview](https://github.com/clicumu/doepipeline/blob/master/supporting/doepipeline_overview.png)
 
 ## Example cases
 Four example cases are provided to aid in getting started using doepipeline:
