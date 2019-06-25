@@ -1,4 +1,4 @@
-A configuration file that defines the pipeline to optimize needs to be supplied to *doepipeline* at runtime. The config file is written in YAML.
+A configuration file that defines the pipeline needs to be supplied to *doepipeline* at runtime. The config file is written in YAML.
 
 Following key-value pairs are required in the config file:
 
