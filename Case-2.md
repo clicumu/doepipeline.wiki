@@ -100,7 +100,7 @@ SSPACE:
     # Define the script that should be run for this step. 
     script: >
         perl ~/case_2/bin/SSPACE-LongRead_v1-1/SSPACE-LongRead.pl \
-            -c ~/case_2/data/FSC200_abyss_k71_l1000.fasta \
+            -c ~/case_2/data/case_2_FSC200_assembly.fasta.gz \
             -p ~/case_2/data/CEPA-francisella-FSC200_20171107.fastq \
             -t 2 \
             -a {% ALEN %} \
