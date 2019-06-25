@@ -20,7 +20,7 @@ wget -P ~/case_2/data https://sra-download.ncbi.nlm.nih.gov/traces/sra3/SRZ/0092
 ```
 The assembly being scaffolded in this example case can be downloaded from the *doepipeline* github repository: [case_2_FSC200_assembly.fasta.gz].
 ```
-wget -P ~/case_2/data [path_to_assembly]
+wget -P ~/case_2/data https://github.com/clicumu/doepipeline/blob/master/supporting/case_2_FSC200_assembly.fasta.gz
 ```
 
 ## YAML configuration file
@@ -224,4 +224,4 @@ doepipeline -e slurm -s ${_SHRINKAGE} -m greedy -l ${_LOG} ${_YAML}
 [SRR9290761]: https://trace.ncbi.nlm.nih.gov/Traces/sra/?run=SRR9290761
 [SSPACE-LongRead]: https://doi.org/10.1186/1471-2105-15-211
 [seqstats]: https://github.com/clwgg/seqstats
-[case_2_FSC200_assembly.fasta.gz]: https://github.com/clicumu/doepipeline/blob/master/supporting/case_2_FSC200_assembly.gz
+[case_2_FSC200_assembly.fasta.gz]: https://github.com/clicumu/doepipeline/blob/master/supporting/case_2_FSC200_assembly.fasta.gz
