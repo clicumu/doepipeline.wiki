@@ -1,4 +1,5 @@
-A configuration file that defines the pipeline needs to be supplied to *doepipeline* at runtime. The config file is written in YAML.
+
+A configuration file that defines the pipeline needs to be supplied to *doepipeline* at runtime. The config file is written in YAML. An example config file is available [below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#Example-configuration-file).
 
 ## Required key-value pairs in the config file
 
@@ -15,7 +16,7 @@ The following key-value pairs are required in the config file:
 <!--`constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution. -->
 
 ### design 
-Specifies the factors and responses to investigate, as well as what design type to use in the optimization phase. Valid keys in  design are:
+**Required**. Specifies the factors and responses to investigate, as well as what design type to use in the optimization phase. Valid keys in  design are:
 
 * `type`: **Required**. Design to use. Currently, central composite faced ([CCF](https://en.wikipedia.org/wiki/Central_composite_design)) is available.
 * `factors`: **Required**. Specify one or more factors.
@@ -25,7 +26,8 @@ Specifies the factors and responses to investigate, as well as what design type 
 
 #### `<factor-name>`
 
-Specification of each factor. Valid keys specifying factors are:
+Specification of a factor. Valid keys specifying factors are:
+
 * `type` Optional. Type will be quantitative if not specified. Valid values are:
     * `quantitative`: Default. Numeric factor which can take real values.
     * `ordinal`: Numeric factor constrained to integer values.
@@ -40,36 +42,43 @@ Specification of each factor. Valid keys specifying factors are:
 The `low_init` and `high_init` are only used when `--skip-screening` flag is set in the *doepipeline* command. They set the initial design space for the optimization design (see figure 1 b in the publication), as this must be smaller than when using the GSD. The `min` and `max` define the **global** design space, which is spanned by the GSD design space in the screening phase, and which the designs in the optimzation phase must always keep within. However, we always recommend to run the screening step.
 
 #### `<response-name>`
+
 Specification of a response. Valid keys specifying responses are:
 
-* `criterion`: Required for all responses. Valid values are:
+* `criterion`: **Required** for *all* responses. Valid values are:
     * `maximize` / `minimize`: Response will be maximized or minimized respectively.
-    * `target`: Reach target value (optimum is neither above nor below value)
-* `target`: Required when there are multiple responses for responses for any criterion.
-* `low_limit`: Required when there are multiple responses for responses with criterion `target`or `maximize`, optional otherwise. Indicates lowest acceptable value.
-* `high_limit`: Required when there are multiple responses for responses with criterion `target` or `minimize`, optional otherwise. Indicates highest acceptable value.
-* `transform`: Optional. Indicates what transform used prior to optimization: Valid values are:
-    * `log`: Log transformation
-    * `box-cox`: [Box-Cox transformation](https://en.wikipedia.org/wiki/Power_transform#Box%E2%80%93Cox_transformation).
+    * `target`: Reach target value (optimum is neither above nor below value).
+* `target`: **Required** when there are *multiple* responses.
+* `low_limit`: **Required** when there are *multiple* responses, for responses with criterion `target`or `maximize`, optional otherwise. Indicates lowest acceptable value.
+* `high_limit`: **Required** when there are *multiple* responses, for responses with criterion `target` or `minimize`, optional otherwise. Indicates highest acceptable value.
 
-## results_file
-Required. Indicates the name of the file containing the results from each pipeline run, may be used for substitution. A results-file for each factor setup will be produced in the working-directory for the current experiment.
+### results_file
 
-## working_directory
-Required. Root directory which will contain the results from all iterations and experiments.
+**Required**. Indicates the name of the file containing the results from each pipeline run. A results-file will be produced in the working-directory for each experiment. The results-file must contain the response values in the following format:
 
-## pipeline
-Required. Ordered list specifying order of jobs. Values are `<job-name>` specified below.
+```
+RESPONSE_1,VALUE
+RESPONSE_2,VALUE
+RESPONSE_N,VALUE
+```
 
-## `<job-name>`
+### working_directory
 
-Specification of each job that will be run in the order specified in `pipeline`. Optionally, factors will be substituted.
+**Required**. Root directory which will contain the results from all iterations and experiments.
 
-* `script`: Required. String containing command that will be executed. May use substitution (see below) to parameterize commands. Substitution or appending of script option is required to input factors currently optimized.
+### pipeline
+
+**Required**. Ordered list specifying the order of pipeline steps/jobs. Values are [`<job-name>`]().
+
+#### `<job-name>`
+
+Specification of a  pipeline step/job that will be run in the `pipeline`. Optionally, factors will be substituted. For each step specified in `pipeline` there must be a `<job-name>` specification.
+
+* `script`: **Required**. String containing the command that will be executed in this step. May use substitution (see [below]()) to parameterize commands. The contents of `script` is formatted (factors substituted) and output to a bash file that will be executed by doepipeline.
 * `factors`: Optional. Contains mapping of what factors that should be used in the current experiment. Valid keys are:
-    * `<factor-name>`: One of the factors specified in `design`. Each factor must carry one of the two following key-value pairs to indicate how it should be input in the job:
+    * `<factor-name>`: One of the factors specified in `design`. Each factor must carry the following key-value pair to indicate that the value of the factor should be substituted into the script.
         * `substitute: true`: Factor will be substituted using templating.
-        * `script_option: --<option-name>`: A option flag will be appended to the script string. E.g., if `script_option: -a` is provided for factor `FactorA`, then `-a <value-of-FactorA>` will be appended to the script string.
+* `slurm`: Optional. When specified, *doepipeline* will submit the script to the SLURM workload management system. Contains the SLURM specific parameters to be used in the submission of the script.  The bash script will contain the specified SLURM paramters and be submitted with `sbatch`. See the specification for 'MySecondJob' in the [example configuration]() file below.
 
 ### Specifying factors within pipeline steps
 
