@@ -55,7 +55,8 @@ Special paths available are:
                 type: ordinal
 
             FactorC:
-                # For a categorical (qualitative) factor, specify the different categories like this:
+                # For a categorical (qualitative) factor, 
+                # specify the different categories like this:
                 values:
                   - 'stringent_filter'
                   - 'lenient_filter'
@@ -78,7 +79,8 @@ Special paths available are:
 
 
     pipeline:
-        # Specifies order of pipeline steps/jobs. These names must match the job-names below.
+        # Specifies order of pipeline steps/jobs.
+        # These names must match the job-names below.
         - MyFirstJob
         - MySecondJob
         - MyThirdJob
@@ -96,7 +98,8 @@ Special paths available are:
 
 
     MySecondJob:
-        # The script can be multi-line. First activate a conda environment, then execute my_program
+        # The script can be multi-line. First activate a conda environment, 
+        # then execute my_program.
         script: >
             activate my_conda_env && \
             my_program \
