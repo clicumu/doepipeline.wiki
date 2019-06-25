@@ -16,9 +16,9 @@ The following key-value pairs are required in the config file:
 
 * `type`: **Required**. Design to use. Currently, central composite faced ([CCF](https://en.wikipedia.org/wiki/Central_composite_design)) is available.
 * `factors`: **Required**. Specify one or more factors.
-    * `<factor-name>`: Keys are names used for the factors, and will be used for substitutions into scripts. Values are [specified below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#<factor-name>).
+    * `<factor-name>`: Keys are names used for the factors, and will be used for substitutions into scripts. Values are [specified below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#factor-name).
 * `responses`: **Required**. Specify one or more responses.
-    * `<response-name>`: Keys are names used for responses, values are [specified below]().
+    * `<response-name>`: Keys are names used for responses, values are [specified below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#response-name).
 
 #### `<factor-name>`
 
@@ -64,7 +64,7 @@ RESPONSE_N,VALUE
 
 ### pipeline
 
-**Required**. Ordered list specifying the order of pipeline steps/jobs. Values are [`<job-name>`](https://github.com/clicumu/doepipeline/wiki/Configuration-file#<job-name>).
+**Required**. Ordered list specifying the order of pipeline steps/jobs. Values are [`<job-name>`](https://github.com/clicumu/doepipeline/wiki/Configuration-file#job-name).
 
 #### `<job-name>`
 
