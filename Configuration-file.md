@@ -5,22 +5,18 @@ A configuration file that defines the pipeline needs to be supplied to *doepipel
 
 The following key-value pairs are required in the config file:
 
-* [design](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#design)
-* [result_file](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#results_file)
-* [working_directory](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#working_directory)
-* [pipeline](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#pipeline)
-* [<pipeline step\>](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#job-name)
-
-<!--* [before_run](https://github.com/clicumu/doepipeline/wiki/Detailed-information-about-configuration#before_run)-->
-
-<!--`constants` are optional. Key-value pairs of constants accessible for substitution. Keys written in upper-case are interpreted as directories and can be used for path-substitution. -->
+* [design](https://github.com/clicumu/doepipeline/wiki/Configuration-file#design)
+* [result_file](https://github.com/clicumu/doepipeline/wiki/Configuration-file#results_file)
+* [working_directory](https://github.com/clicumu/doepipeline/wiki/Configuration-file#working_directory)
+* [pipeline](https://github.com/clicumu/doepipeline/wiki/Configuration-file#pipeline)
+* [<pipeline step\>](https://github.com/clicumu/doepipeline/wiki/Configuration-file#job-name)
 
 ### design 
 **Required**. Specifies the factors and responses to investigate, as well as what design type to use in the optimization phase. Valid keys in  design are:
 
 * `type`: **Required**. Design to use. Currently, central composite faced ([CCF](https://en.wikipedia.org/wiki/Central_composite_design)) is available.
 * `factors`: **Required**. Specify one or more factors.
-    * `<factor-name>`: Keys are names used for the factors, and will be used for substitutions into scripts. Values are [specified below]().
+    * `<factor-name>`: Keys are names used for the factors, and will be used for substitutions into scripts. Values are [specified below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#<factor-name>).
 * `responses`: **Required**. Specify one or more responses.
     * `<response-name>`: Keys are names used for responses, values are [specified below]().
 
@@ -68,17 +64,17 @@ RESPONSE_N,VALUE
 
 ### pipeline
 
-**Required**. Ordered list specifying the order of pipeline steps/jobs. Values are [`<job-name>`]().
+**Required**. Ordered list specifying the order of pipeline steps/jobs. Values are [`<job-name>`](https://github.com/clicumu/doepipeline/wiki/Configuration-file#<job-name>).
 
 #### `<job-name>`
 
 Specification of a  pipeline step/job that will be run in the `pipeline`. Optionally, factors will be substituted. For each step specified in `pipeline` there must be a `<job-name>` specification.
 
-* `script`: **Required**. String containing the command that will be executed in this step. May use substitution (see [below]()) to parameterize commands. The contents of `script` is formatted (factors substituted) and output to a bash file that will be executed by doepipeline.
+* `script`: **Required**. String containing the command that will be executed in this step. May use substitution (see [below](https://github.com/clicumu/doepipeline/wiki/Configuration-file#Specifying-factors-within-pipeline-steps)) to parameterize commands. The contents of `script` is formatted (factors substituted) and output to a bash file that will be executed by doepipeline.
 * `factors`: Optional. Contains mapping of what factors that should be used in the current experiment. Valid keys are:
     * `<factor-name>`: One of the factors specified in `design`. Each factor must carry the following key-value pair to indicate that the value of the factor should be substituted into the script.
         * `substitute: true`: Factor will be substituted using templating.
-* `slurm`: Optional. When specified, *doepipeline* will submit the script to the SLURM workload management system. Contains the SLURM specific parameters to be used in the submission of the script.  The bash script will contain the specified SLURM paramters and be submitted with `sbatch`. See the specification for 'MySecondJob' in the [example configuration]() file below.
+* `slurm`: Optional. When specified, *doepipeline* will submit the script to the SLURM workload management system. Contains the SLURM specific parameters to be used in the submission of the script.  The bash script will contain the specified SLURM paramters and be submitted with `sbatch`. See the specification for 'MySecondJob' in the [example configuration](https://github.com/clicumu/doepipeline/wiki/Configuration-file#Example-configuration-file) file below.
 
 ### Specifying factors within pipeline steps
 
