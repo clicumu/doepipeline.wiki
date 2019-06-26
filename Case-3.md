@@ -524,15 +524,15 @@ CalculateResponse:
 #SBATCH -A PROJECT
 #SBATCH -n 1
 #SBATCH -t 3-00:00:00
-#SBATCH -J optimizeKrakenuniq_nano_auto_final
-#SBATCH -o optimizeKrakenuniq_nano_auto_final.out
-#SBATCH -e optimizeKrakenuniq_nano_auto_final.error
+#SBATCH -J optimizeKrakenuniq
+#SBATCH -o optimizeKrakenuniq.out
+#SBATCH -e optimizeKrakenuniq.error
 
 set -e
 set -x
 
 # Changes here
-_WORKDIR="francisella_nano_auto_final"
+_WORKDIR="francisella"
 _OUTDIR="${_WORKDIR}/results"
 _DOE="bin/doepipeline"
 _YAML="optimizeKrakenKmersFrancisella.yaml"
