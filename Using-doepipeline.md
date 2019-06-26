@@ -21,9 +21,7 @@ Essentially, *doepipeline* works iteratively. In each iteration, an experimental
 
 For this very simple example above, a total of four instances of the pipeline will be executed, where the settings for factors A and B are set accordingly. Each execution of a pipeline is refered to as an *experiment*.
 
-The more factors investigated, the more experiments will have to be executed.
-
-You may choose to measure more than one response. What will happen is that...
+Each iteration of *doepipeline* will get its own directory within the [`working_directory`], and each experiment in an iteration will get its own directory within the iteration's directory. The experiment directories will hold all scripts and output data that is produced by *doepipeline*.
 
 ### Screening phase
 
@@ -76,3 +74,4 @@ If for some reason the execution of *doepipeline* is terminated prematurely, the
 [install *doepipeline*]: https://github.com/clicumu/doepipeline/wiki/Installation
 [**screening phase**]: https://github.com/clicumu/doepipeline/wiki/Screening-phase
 [configuration file]: https://github.com/clicumu/doepipeline/wiki/Configuration-file
+[`working_directory`]: https://github.com/clicumu/doepipeline/wiki/Configuration-file#working_directory
